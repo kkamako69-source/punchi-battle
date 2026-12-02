@@ -21,6 +21,7 @@ const authForms = $("pb-cloud-auth");
 const accountPanel = $("pb-cloud-account");
 const loginForm = $("pb-cloud-login");
 const signupForm = $("pb-cloud-signup");
+const authTabs = $("pb-cloud-auth-tabs");
 const entryForm = $("pb-cloud-entry-form");
 const statusNode = $("pb-cloud-status");
 const authMessage = $("pb-cloud-auth-message");
@@ -316,7 +317,7 @@ function showMemberView(view) {
     return false;
   }
 
-  const permitted = new Set(["arena", "ranking", "profile"]);
+  const permitted = new Set(["arena", "participate", "ranking", "profile", "settings"]);
   if (!permitted.has(view)) return false;
 
   activeMemberView = view;
@@ -410,6 +411,8 @@ async function loadCloudData() {
 
       if (pendingError) throw pendingError;
       pendingNode.hidden = !pending?.length;
+      const pendingEmpty = $("pb-cloud-pending-empty");
+      if (pendingEmpty) pendingEmpty.hidden = Boolean(pending?.length);
       pendingNode.innerHTML = pending?.length
         ? '<h4>Mes participations en attente</h4>' + pending.map((entry) => {
             const theme = Array.isArray(entry.themes) ? entry.themes[0] : entry.themes;
@@ -506,6 +509,7 @@ async function syncSession(session) {
 $("pb-cloud-forgot-password").addEventListener("click", () => {
   recoveryRequestForm.dataset.open = "true";
   recoveryRequestForm.hidden = false;
+  if (authTabs) authTabs.hidden = true;
   loginForm.hidden = true;
   signupForm.hidden = true;
   phoneAuthArea.hidden = true;
@@ -517,8 +521,8 @@ $("pb-cloud-forgot-password").addEventListener("click", () => {
 $("pb-cloud-recovery-cancel").addEventListener("click", () => {
   recoveryRequestForm.dataset.open = "false";
   recoveryRequestForm.hidden = true;
-  loginForm.hidden = false;
-  signupForm.hidden = false;
+  if (authTabs) authTabs.hidden = false;
+  setAuthMode("login");
   phoneAuthArea.hidden = !currentUser;
 });
 
@@ -965,6 +969,21 @@ entriesNode.addEventListener("click", async (event) => {
   } finally {
     button.disabled = false;
   }
+});
+
+function setAuthMode(mode) {
+  const nextMode = mode === "signup" ? "signup" : "login";
+  loginForm.hidden = nextMode !== "login";
+  signupForm.hidden = nextMode !== "signup";
+  authTabs?.querySelectorAll("[data-pb-auth-mode]").forEach((button) => {
+    const active = button.dataset.pbAuthMode === nextMode;
+    button.setAttribute("aria-selected", active ? "true" : "false");
+  });
+}
+
+authTabs?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-pb-auth-mode]");
+  if (button) setAuthMode(button.dataset.pbAuthMode);
 });
 
 memberNav.addEventListener("click", (event) => {

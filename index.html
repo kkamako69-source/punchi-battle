@@ -1248,23 +1248,29 @@
   }
 }
 </style>
+    <link rel="stylesheet" href="app-shell.css">
 </head>
 
 <body>
     <div class="bg-animation"></div>
-    <div role="note" aria-label="Mode démonstration" style="padding:.65rem 1rem;text-align:center;background:rgba(255,215,0,.09);border-bottom:1px solid rgba(255,215,0,.28);color:#ffe79a;font-size:.82rem;line-height:1.5">PUNCHI BATTLE — inscris-toi ou connecte-toi avant d’accéder aux menus Battles, Classement et Profil. Les coordonnées de compte restent privées ; les cartes et statistiques sous l’espace en ligne sont des exemples de démonstration.</div>
+    <div role="note" aria-label="Bienvenue" class="pb-welcome-banner">Bienvenue sur Punchi Battle. Crée ton compte ou connecte-toi pour accéder à l’arène, participer aux battles et consulter le classement.</div>
 
 
     <section class="pb-cloud-section" id="pb-cloud" aria-labelledby="pb-cloud-title">
+      <div class="pb-app-brandbar"><div class="pb-app-brand"><img src="assets/favicon.svg" alt="" width="42" height="42"><div><strong>PUNCHI BATTLE</strong><span>L’ARÈNE DES MOTS</span></div></div><span class="pb-app-brand-status"><i aria-hidden="true"></i> Plateforme communautaire</span></div>
       <div class="pb-cloud-heading">
         <div>
           <p class="pb-cloud-kicker">Punchi Battle · Arène en ligne</p>
-          <h2 id="pb-cloud-title">La vraie arène commence ici</h2>
+          <h2 id="pb-cloud-title">L’arène des punchlines</h2>
         </div>
         <p class="pb-cloud-status" id="pb-cloud-status" role="status" aria-live="polite">Connexion sécurisée à la base de données…</p>
       </div>
 
       <div class="pb-cloud-auth" id="pb-cloud-auth">
+        <div class="pb-auth-tabs" id="pb-cloud-auth-tabs" role="tablist" aria-label="Accès au compte">
+          <button type="button" role="tab" data-pb-auth-mode="login" aria-selected="true">Se connecter</button>
+          <button type="button" role="tab" data-pb-auth-mode="signup" aria-selected="false">Créer un compte</button>
+        </div>
         <form class="pb-cloud-card" id="pb-cloud-login">
           <h3>Connexion</h3>
           <div class="pb-cloud-field">
@@ -1279,7 +1285,7 @@
           <button class="pb-cloud-small-button" id="pb-cloud-forgot-password" type="button" style="width:100%;margin-top:.55rem">Mot de passe oublié ?</button>
         </form>
 
-        <form class="pb-cloud-card" id="pb-cloud-signup">
+        <form class="pb-cloud-card" id="pb-cloud-signup" hidden>
           <h3>Créer un compte MC</h3>
           <div class="pb-cloud-field">
             <label for="pb-cloud-signup-username">Nom de guerrier</label>
@@ -1330,6 +1336,9 @@
       </form>
 
       <div id="pb-cloud-phone-auth-area">
+        <details class="pb-cloud-phone-details">
+          <summary>Autre méthode : connexion par téléphone</summary>
+          <p class="pb-cloud-privacy-note">Le parcours par SMS est préparé pour le Congo et l’international. Il ne sera pleinement disponible qu’après configuration d’un fournisseur SMS et des protections anti-abus.</p>
       <form class="pb-cloud-card" id="pb-cloud-phone-form" style="margin-top:1rem">
         <h3>Accès par téléphone · Congo et international</h3>
         <p class="pb-cloud-privacy-note">Crée ton compte ou connecte-toi par code SMS. Saisis ton numéro au format international : +242…, +243…, +33…, etc. Le code pays n’est pas limité au Congo.</p>
@@ -1372,9 +1381,8 @@
         </form>
       </div>
       <p class="pb-cloud-privacy-note">L’accès par SMS nécessite l’activation de l’authentification téléphone et d’un fournisseur SMS dans Supabase. Aucun fournisseur payant n’est activé automatiquement.</p>
-      </div>
-
-      <form id="pb-cloud-existing-consent" class="pb-cloud-card" style="margin-top:1rem" hidden>
+        </details>
+      </div> class="pb-cloud-card" style="margin-top:1rem" hidden>
         <h3>Confirme la politique de confidentialité</h3>
         <p class="pb-cloud-privacy-note">La politique a été mise à jour. Pour déverrouiller les menus de ton compte, consulte la notice et confirme ton accord. Tes coordonnées privées restent séparées des profils publics.</p>
         <label class="pb-contact-consent">
@@ -1398,94 +1406,77 @@
 
       <p class="pb-cloud-empty" id="pb-cloud-login-note">Les menus Arène, Classement et Mon profil sont verrouillés. Inscris-toi ou connecte-toi, puis accepte la politique pour accéder à ton espace membre.</p>
 
-      <nav class="pb-cloud-nav" id="pb-cloud-member-nav" aria-label="Menus de Punchi Battle">
-        <button class="pb-cloud-menu-button active" type="button" data-pb-view="arena" aria-disabled="true">⚔️ Arène <span class="pb-nav-lock" aria-hidden="true">🔒</span></button>
-        <button class="pb-cloud-menu-button" type="button" data-pb-view="ranking" aria-disabled="true">🏆 Classement <span class="pb-nav-lock" aria-hidden="true">🔒</span></button>
-        <button class="pb-cloud-menu-button" type="button" data-pb-view="profile" aria-disabled="true">👤 Mon profil <span class="pb-nav-lock" aria-hidden="true">🔒</span></button>
-      </nav>
-
-      <div id="pb-cloud-member-content" hidden>
-      <section class="pb-cloud-view-panel" id="pb-cloud-view-arena" data-pb-view-panel>
-        <div class="pb-cloud-columns">
-        <section class="pb-cloud-card" aria-labelledby="pb-cloud-theme-heading">
-          <h3 class="pb-cloud-section-title" id="pb-cloud-theme-heading">Thèmes ouverts</h3>
-          <div id="pb-cloud-themes"><p class="pb-cloud-empty">Chargement des thèmes…</p></div>
-        </section>
-        <section class="pb-cloud-card" aria-labelledby="pb-cloud-feed-heading">
-          <div class="pb-cloud-heading">
-            <h3 class="pb-cloud-section-title" id="pb-cloud-feed-heading">Punchlines publiées</h3>
-            <button class="pb-cloud-small-button" id="pb-cloud-refresh" type="button">Actualiser</button>
-          </div>
-          <div id="pb-cloud-entries"><p class="pb-cloud-empty">Chargement des participations…</p></div>
-        </section>
-        </div>
-
-      <div class="pb-cloud-pending" id="pb-cloud-pending" hidden></div>
-
-      <section class="pb-cloud-card" id="pb-cloud-entry-panel" style="margin-top:1rem" hidden aria-labelledby="pb-cloud-entry-heading">
-        <h3 class="pb-cloud-section-title" id="pb-cloud-entry-heading">Proposer une punchline</h3>
-        <form id="pb-cloud-entry-form">
-          <div class="pb-cloud-field">
-            <label for="pb-cloud-theme">Thème</label>
-            <select id="pb-cloud-theme" required></select>
-          </div>
-          <div class="pb-cloud-field">
-            <label for="pb-cloud-entry-body">Ta punchline (10 à 280 caractères)</label>
-            <textarea id="pb-cloud-entry-body" rows="3" minlength="10" maxlength="280" required placeholder="Fais parler les mots…"></textarea>
-          </div>
-          <button class="pb-cloud-button" type="submit">Envoyer pour modération</button>
-          <p class="pb-cloud-message" id="pb-cloud-entry-message" role="status" aria-live="polite" hidden></p>
-        </form>
-      </section>
-      </section>
-
-      <section class="pb-cloud-view-panel" id="pb-cloud-view-ranking" data-pb-view-panel hidden aria-labelledby="pb-cloud-ranking-title">
-        <div class="pb-cloud-heading">
-          <div>
-            <p class="pb-cloud-kicker">Résultats vérifiés</p>
-            <h3 id="pb-cloud-ranking-title">Classement des MC</h3>
-          </div>
-          <p class="pb-cloud-status">Trié selon les votes enregistrés sur les participations publiées.</p>
-        </div>
-        <div class="pb-cloud-ranking-list" id="pb-cloud-leaderboard">
-          <p class="pb-cloud-empty-state">Le classement se construit à partir des premières battles validées.</p>
-        </div>
-      </section>
-
-      <section class="pb-cloud-view-panel" id="pb-cloud-view-profile" data-pb-view-panel hidden aria-labelledby="pb-cloud-profile-title">
-        <div class="pb-cloud-profile">
-          <p class="pb-cloud-kicker">Espace personnel</p>
-          <h3 id="pb-cloud-profile-title">Mon profil MC</h3>
-          <p id="pb-cloud-profile-name">Ton nom de guerrier</p>
-          <p id="pb-cloud-profile-handle">Ton identifiant</p>
-          <p id="pb-cloud-profile-primary">Ton identifiant de connexion reste privé.</p>
-        </div>
-        <div class="pb-cloud-profile-stats">
-          <div><strong id="pb-cloud-profile-submissions">0</strong><span>Participations publiées</span></div>
-          <div><strong id="pb-cloud-profile-votes">0</strong><span>Votes reçus</span></div>
-          <div><strong id="pb-cloud-profile-rank">Non classé</strong><span>Position</span></div>
-          <div><strong id="pb-cloud-profile-joined">—</strong><span>Membre depuis</span></div>
-        </div>
-        <section class="pb-cloud-card" style="margin-bottom:1rem">
-          <h3 class="pb-cloud-section-title">Modifier mon profil</h3>
-          <form id="pb-cloud-profile-form">
-            <div class="pb-cloud-field">
-              <label for="pb-cloud-profile-username">Nom d’utilisateur</label>
-              <input id="pb-cloud-profile-username" type="text" minlength="3" maxlength="24" pattern="[a-z0-9_]{3,24}" autocomplete="username" required>
-            </div>
-            <div class="pb-cloud-field">
-              <label for="pb-cloud-profile-display-name">Nom d’affichage</label>
-              <input id="pb-cloud-profile-display-name" type="text" minlength="2" maxlength="60" required>
-            </div>
-            <div class="pb-cloud-field">
-              <label for="pb-cloud-profile-bio">Biographie (facultatif, 280 caractères maximum)</label>
-              <textarea id="pb-cloud-profile-bio" rows="3" maxlength="280"></textarea>
-            </div>
-            <button class="pb-cloud-button" type="submit">Enregistrer mon profil</button>
-            <p class="pb-cloud-message" id="pb-cloud-profile-message" role="status" aria-live="polite" hidden></p>
-          </form>
-        </section>
-<section class="pb-contact-panel" aria-labelledby="pb-contact-heading">
+      
+      <p class="pb-cloud-empty" id="pb-cloud-login-note">Ton espace membre est verrouillé. Inscris-toi ou connecte-toi, puis accepte la politique de confidentialité pour ouvrir chaque rubrique.</p>
+      <div class="pb-app-layout" id="pb-app-layout">
+        <aside class="pb-app-sidebar" aria-label="Navigation de l’espace membre">
+          <div class="pb-app-sidebar-label">ESPACE MEMBRE</div>
+          <nav class="pb-cloud-nav" id="pb-cloud-member-nav" aria-label="Rubriques de Punchi Battle">
+            <button class="pb-cloud-menu-button active" type="button" data-pb-view="arena" aria-disabled="true"><span class="pb-menu-icon" aria-hidden="true">⚔</span><span><strong>Arène</strong><small>Les battles en cours</small></span><span class="pb-nav-lock" aria-hidden="true">🔒</span></button>
+            <button class="pb-cloud-menu-button" type="button" data-pb-view="participate" aria-disabled="true"><span class="pb-menu-icon" aria-hidden="true">✍</span><span><strong>Participer</strong><small>Déposer une punchline</small></span><span class="pb-nav-lock" aria-hidden="true">🔒</span></button>
+            <button class="pb-cloud-menu-button" type="button" data-pb-view="ranking" aria-disabled="true"><span class="pb-menu-icon" aria-hidden="true">🏆</span><span><strong>Classement</strong><small>Les MC les mieux votés</small></span><span class="pb-nav-lock" aria-hidden="true">🔒</span></button>
+            <button class="pb-cloud-menu-button" type="button" data-pb-view="profile" aria-disabled="true"><span class="pb-menu-icon" aria-hidden="true">◉</span><span><strong>Mon profil</strong><small>Mon identité et mes stats</small></span><span class="pb-nav-lock" aria-hidden="true">🔒</span></button>
+            <button class="pb-cloud-menu-button" type="button" data-pb-view="settings" aria-disabled="true"><span class="pb-menu-icon" aria-hidden="true">⚙</span><span><strong>Paramètres</strong><small>Mes données privées</small></span><span class="pb-nav-lock" aria-hidden="true">🔒</span></button>
+          </nav>
+          <div class="pb-app-sidebar-note"><strong>Respecte le jeu.</strong><span>Une punchline originale, du fair-play et des votes propres font vivre la communauté.</span></div>
+        </aside>
+        <div class="pb-app-main">
+          <div id="pb-cloud-member-content" hidden>
+            <section class="pb-cloud-view-panel" id="pb-cloud-view-arena" data-pb-view-panel aria-labelledby="pb-cloud-arena-title">
+              <div class="pb-app-pagehead"><div><p class="pb-cloud-kicker">Le cœur de la communauté</p><h3 id="pb-cloud-arena-title">Arène</h3><p>Découvre les thèmes ouverts et les punchlines publiées par les membres.</p></div><button class="pb-cloud-small-button" id="pb-cloud-refresh" type="button">↻ Actualiser</button></div>
+              <div class="pb-cloud-columns">
+                <section class="pb-cloud-card" aria-labelledby="pb-cloud-theme-heading">
+                  <div class="pb-app-card-heading"><span class="pb-app-card-icon">✦</span><div><h3 class="pb-cloud-section-title" id="pb-cloud-theme-heading">Thèmes ouverts</h3><p>Le sujet du moment pour inspirer les MC.</p></div></div>
+                  <div id="pb-cloud-themes"><p class="pb-cloud-empty">Chargement des thèmes…</p></div>
+                </section>
+                <section class="pb-cloud-card" aria-labelledby="pb-cloud-feed-heading">
+                  <div class="pb-app-card-heading"><span class="pb-app-card-icon">≋</span><div><h3 class="pb-cloud-section-title" id="pb-cloud-feed-heading">Punchlines publiées</h3><p>Lis les textes validés et vote pour tes favoris.</p></div></div>
+                  <div id="pb-cloud-entries"><p class="pb-cloud-empty">Chargement des participations…</p></div>
+                </section>
+              </div>
+            </section>
+            <section class="pb-cloud-view-panel" id="pb-cloud-view-participate" data-pb-view-panel hidden aria-labelledby="pb-cloud-participate-title">
+              <div class="pb-app-pagehead"><div><p class="pb-cloud-kicker">Prends le micro</p><h3 id="pb-cloud-participate-title">Participer à une battle</h3><p>Choisis un thème ouvert et envoie un texte original. Il sera soumis à modération avant publication.</p></div></div>
+              <section class="pb-cloud-card pb-app-form-card" id="pb-cloud-entry-panel" aria-labelledby="pb-cloud-entry-heading">
+                <div class="pb-app-card-heading"><span class="pb-app-card-icon">✍</span><div><h3 class="pb-cloud-section-title" id="pb-cloud-entry-heading">Ta punchline</h3><p>10 à 280 caractères · 5 participations maximum par 24 h.</p></div></div>
+                <form id="pb-cloud-entry-form">
+                  <div class="pb-cloud-field"><label for="pb-cloud-theme">Thème de la battle</label><select id="pb-cloud-theme" required></select></div>
+                  <div class="pb-cloud-field"><label for="pb-cloud-entry-body">Ton texte</label><textarea id="pb-cloud-entry-body" rows="5" minlength="10" maxlength="280" required placeholder="Fais parler les mots…"></textarea><span class="pb-app-field-hint">Reste original : les textes copiés ou hors sujet peuvent être refusés.</span></div>
+                  <button class="pb-cloud-button" type="submit">Envoyer pour modération</button>
+                  <p class="pb-cloud-message" id="pb-cloud-entry-message" role="status" aria-live="polite" hidden></p>
+                </form>
+              </section>
+              <section class="pb-cloud-card pb-app-pending-card" aria-labelledby="pb-cloud-pending-title">
+                <div class="pb-app-card-heading"><span class="pb-app-card-icon">◷</span><div><h3 class="pb-cloud-section-title" id="pb-cloud-pending-title">Mes participations en attente</h3><p>Suivi des textes qui n’ont pas encore été modérés.</p></div></div>
+                <div class="pb-cloud-pending" id="pb-cloud-pending" hidden></div>
+                <p class="pb-cloud-empty" id="pb-cloud-pending-empty">Aucune participation en attente pour le moment.</p>
+              </section>
+            </section>
+            <section class="pb-cloud-view-panel" id="pb-cloud-view-ranking" data-pb-view-panel hidden aria-labelledby="pb-cloud-ranking-title">
+              <div class="pb-app-pagehead"><div><p class="pb-cloud-kicker">Résultats vérifiés</p><h3 id="pb-cloud-ranking-title">Classement des MC</h3><p>Les positions sont calculées à partir des participations publiées et des votes enregistrés.</p></div><span class="pb-app-live-label">CLASSEMENT OFFICIEL</span></div>
+              <div class="pb-cloud-card"><div class="pb-app-card-heading"><span class="pb-app-card-icon">🏆</span><div><h3 class="pb-cloud-section-title">Top des punchliners</h3><p>Le classement évoluera au fil des votes réels.</p></div></div><div class="pb-cloud-ranking-list" id="pb-cloud-leaderboard"><p class="pb-cloud-empty-state">Le classement se construit à partir des premières battles validées.</p></div></div>
+            </section>
+            <section class="pb-cloud-view-panel" id="pb-cloud-view-profile" data-pb-view-panel hidden aria-labelledby="pb-cloud-profile-title">
+              <div class="pb-app-pagehead"><div><p class="pb-cloud-kicker">Ton identité artistique</p><h3 id="pb-cloud-profile-title">Mon profil MC</h3><p>Gère ton nom public et consulte tes résultats.</p></div></div>
+              <div class="pb-cloud-profile"><div class="pb-app-profile-avatar" aria-hidden="true">MC</div><div><p class="pb-cloud-kicker">PROFIL MEMBRE</p><h3 id="pb-cloud-profile-name">Ton nom de guerrier</h3><p id="pb-cloud-profile-handle">Ton identifiant</p><p id="pb-cloud-profile-primary">Ton identifiant de connexion reste privé.</p></div></div>
+              <div class="pb-cloud-profile-stats">
+                <div><strong id="pb-cloud-profile-submissions">0</strong><span>Participations publiées</span></div>
+                <div><strong id="pb-cloud-profile-votes">0</strong><span>Votes reçus</span></div>
+                <div><strong id="pb-cloud-profile-rank">Non classé</strong><span>Position actuelle</span></div>
+                <div><strong id="pb-cloud-profile-joined">—</strong><span>Membre depuis</span></div>
+              </div>
+              <section class="pb-cloud-card pb-app-form-card"><div class="pb-app-card-heading"><span class="pb-app-card-icon">✎</span><div><h3 class="pb-cloud-section-title">Modifier mon profil public</h3><p>Seules ces informations sont destinées à apparaître dans l’espace communautaire.</p></div></div>
+                <form id="pb-cloud-profile-form">
+                  <div class="pb-cloud-field"><label for="pb-cloud-profile-username">Nom d’utilisateur</label><input id="pb-cloud-profile-username" type="text" minlength="3" maxlength="24" pattern="[a-z0-9_]{3,24}" autocomplete="username" required></div>
+                  <div class="pb-cloud-field"><label for="pb-cloud-profile-display-name">Nom d’affichage</label><input id="pb-cloud-profile-display-name" type="text" minlength="2" maxlength="60" required></div>
+                  <div class="pb-cloud-field"><label for="pb-cloud-profile-bio">Biographie (facultatif, 280 caractères maximum)</label><textarea id="pb-cloud-profile-bio" rows="3" maxlength="280"></textarea></div>
+                  <button class="pb-cloud-button" type="submit">Enregistrer mon profil</button><p class="pb-cloud-message" id="pb-cloud-profile-message" role="status" aria-live="polite" hidden></p>
+                </form>
+              </section>
+            </section>
+            <section class="pb-cloud-view-panel" id="pb-cloud-view-settings" data-pb-view-panel hidden aria-labelledby="pb-cloud-settings-title">
+              <div class="pb-app-pagehead"><div><p class="pb-cloud-kicker">Contrôle de ton compte</p><h3 id="pb-cloud-settings-title">Paramètres et confidentialité</h3><p>Ces coordonnées restent privées et ne sont pas affichées sur ton profil public.</p></div></div>
+              <section class="pb-contact-panel" aria-labelledby="pb-contact-heading">
     <h3 id="pb-contact-heading">Coordonnées privées du compte</h3>
     <p class="pb-cloud-privacy-note">Ton identifiant principal est géré par Supabase Auth. Les coordonnées secondaires ci-dessous sont enregistrées dans une table privée, accessibles uniquement à ton compte. Elles ne figurent jamais sur ton profil public et ne servent pas à la publicité.</p>
     <div class="pb-contact-readout" style="margin-top:.8rem">
@@ -1517,7 +1508,9 @@
     </form>
     <p class="pb-cloud-privacy-note">Tu peux effacer les coordonnées secondaires en vidant les deux champs puis en enregistrant. Ton adresse e-mail ou ton numéro principal reste géré séparément par le service d’authentification.</p>
 </section>
-      </section>
+            </section>
+          </div>
+        </div>
       </div>
     </section>
 

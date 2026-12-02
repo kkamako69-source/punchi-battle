@@ -154,11 +154,15 @@ def main() -> int:
     for required in (
         'id="pb-cloud-member-nav"',
         'data-pb-view="arena"',
+        'data-pb-view="participate"',
         'data-pb-view="ranking"',
         'data-pb-view="profile"',
+        'data-pb-view="settings"',
         'id="pb-cloud-view-arena"',
+        'id="pb-cloud-view-participate"',
         'id="pb-cloud-view-ranking"',
         'id="pb-cloud-view-profile"',
+        'id="pb-cloud-view-settings"',
         'id="pb-cloud-leaderboard"',
         'id="pb-cloud-profile-submissions"',
     ):
@@ -169,6 +173,8 @@ def main() -> int:
         errors.append("classement non relié à la vue PostgreSQL membre")
     if "data-pb-view-panel" not in html or "function showMemberView" not in client:
         errors.append("navigation réelle entre les écrans membre manquante")
+    if 'id="pb-cloud-auth-tabs"' not in html or "function setAuthMode" not in client:
+        errors.append("séparation des écrans connexion / inscription manquante")
     # Keep the previous mock dashboard hidden from the new account-first product shell.
     compact = re.sub(r"\s+", "", html)
     if "body>header,body>main,body>footer{display:none!important;}" not in compact:
