@@ -207,7 +207,7 @@ def main() -> int:
         errors.append("les coordonnées privées ne doivent pas être injectées comme données littérales dans le HTML")
 
 
-    // Email confirmation must be a six-to-eight digit OTP, never a single-use browser link.
+    # Email confirmation must be a six-to-eight digit OTP, never a single-use browser link.
     email_template = ROOT / "supabase" / "templates" / "confirmation.html"
     if 'const APP_PUBLIC_URL = "https://kkamako69-source.github.io/punchi-battle/";' not in client:
         errors.append("URL publique officielle non définie pour Supabase Auth")
