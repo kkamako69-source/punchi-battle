@@ -78,3 +78,7 @@ GitHub Actions lance les contrôles HTML, JavaScript, module Supabase, schéma e
 - [Audit continu Supabase](https://supabase.com/dashboard/project/ppuhpuuuxohokuzfctpq/explorer/notebook/409399d0-c7c0-4b40-a58c-7fa04c74025d)
 - [Audit Membres & confidentialité](https://supabase.com/dashboard/project/ppuhpuuuxohokuzfctpq/explorer/notebook/a142201c-92b8-4405-b69a-d71c9e15ddd0)
 - [Politique de confidentialité](politique-confidentialite.html)
+
+## Programme de revue qualité
+
+Le dépôt possède maintenant un contrôle statique commun, exécuté à chaque pull request, sur les commits de `main` et chaque semaine. Lance `python tools/review_errors.py --json quality-report.json` pour produire un rapport. Voir [QUALITY_REVIEW.md](QUALITY_REVIEW.md) pour les contrôles et leurs limites.
