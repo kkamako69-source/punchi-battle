@@ -206,6 +206,26 @@ def main() -> int:
     if "profile_contacts" in html:
         errors.append("les coordonnées privées ne doivent pas être injectées comme données littérales dans le HTML")
 
+
+    // Email confirmation must be a six-to-eight digit OTP, never a single-use browser link.
+    email_template = ROOT / "supabase" / "templates" / "confirmation.html"
+    if 'const APP_PUBLIC_URL = "https://kkamako69-source.github.io/punchi-battle/";' not in client:
+        errors.append("URL publique officielle non définie pour Supabase Auth")
+    if "return APP_PUBLIC_URL;" not in client or re.search(r"function redirectUrl\(\)\s*\{[^}]*window\.location", client):
+        errors.append("la redirection Auth dépend encore de l’adresse du navigateur")
+    for required_id in ("pb-cloud-email-confirmation", "pb-cloud-email-verify", "pb-cloud-confirm-email", "pb-cloud-confirm-code", "pb-cloud-resend-email-code", "pb-cloud-open-email-verify"):
+        if 'id="' + required_id + '"' not in html:
+            errors.append("parcours de confirmation e-mail absent : " + required_id)
+    for required in ('supabase.auth.verifyOtp({ email, token, type: "email" })', "supabase.auth.resend({", 'type: "signup"', "pendingEmailConfirmation"):
+        if required not in client:
+            errors.append("confirmation e-mail OTP incomplète : " + required)
+    if not email_template.is_file():
+        errors.append("modèle d’e-mail de confirmation OTP absent")
+    else:
+        template = email_template.read_text(encoding="utf-8")
+        if "{{ .Token }}" not in template or "{{ .ConfirmationURL }}" in template:
+            errors.append("le modèle doit afficher le code {{ .Token }} sans lien à usage unique")
+
     if errors:
         for error in errors:
             fail(error)
