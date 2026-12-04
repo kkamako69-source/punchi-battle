@@ -1283,6 +1283,7 @@
           </div>
           <button class="pb-cloud-button" type="submit">Entrer dans l’arène</button>
           <button class="pb-cloud-small-button" id="pb-cloud-forgot-password" type="button" style="width:100%;margin-top:.55rem">Mot de passe oublié ?</button>
+          <button class="pb-cloud-small-button" id="pb-cloud-open-email-verify" type="button" style="width:100%;margin-top:.55rem">J’ai reçu un code e-mail</button>
         </form>
 
         <form class="pb-cloud-card" id="pb-cloud-signup" hidden>
@@ -1305,6 +1306,25 @@
           </label>
           <button class="pb-cloud-button" type="submit">Créer mon compte</button>
         </form>
+      </div>
+
+      <div class="pb-cloud-card" id="pb-cloud-email-confirmation" style="margin-top:1rem" hidden>
+        <h3>Confirme ton adresse e-mail</h3>
+        <p class="pb-cloud-privacy-note">Punchi Battle utilise un code à usage unique plutôt qu’un lien qui peut être ouvert automatiquement par une application de messagerie. Recopie le code reçu dans ton e-mail.</p>
+        <form id="pb-cloud-email-verify">
+          <div class="pb-cloud-field">
+            <label for="pb-cloud-confirm-email">Adresse e-mail du compte</label>
+            <input id="pb-cloud-confirm-email" type="email" autocomplete="email" maxlength="254" required>
+          </div>
+          <div class="pb-cloud-field">
+            <label for="pb-cloud-confirm-code">Code de confirmation</label>
+            <input id="pb-cloud-confirm-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" minlength="6" maxlength="8" required>
+          </div>
+          <button class="pb-cloud-button" type="submit">Vérifier mon e-mail</button>
+        </form>
+        <button class="pb-cloud-small-button" id="pb-cloud-resend-email-code" type="button" style="width:100%;margin-top:.55rem">Renvoyer un code</button>
+        <button class="pb-cloud-small-button" id="pb-cloud-email-back" type="button" style="width:100%;margin-top:.55rem">Retour à la connexion</button>
+        <p class="pb-cloud-message" id="pb-cloud-email-verify-message" role="status" aria-live="polite" hidden></p>
       </div>
 
       <form id="pb-cloud-recovery-request" class="pb-cloud-card" style="margin-top:1rem" hidden>

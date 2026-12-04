@@ -1,0 +1,15 @@
+{
+  "mode": "application",
+  "required_files": [
+    "index.html",
+    "supabase.js",
+    "supabase/CONFIGURATION.md",
+    "supabase/templates/confirmation.html"
+  ],
+  "canonical_url": "https://kkamako69-source.github.io/punchi-battle/",
+  "external_setup_required": [
+    "Dans Supabase Auth > URL Configuration, définir Site URL et Redirect URLs sur l’URL publique officielle du site.",
+    "Dans Supabase Auth > Email Templates > Confirm signup, appliquer le modèle OTP supabase/templates/confirmation.html.",
+    "Dans Supabase Auth > Security and Protection, activer Leaked Password Protection et vérifier CAPTCHA, limites et SMTP."
+  ]
+}
