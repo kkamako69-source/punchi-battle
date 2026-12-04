@@ -24,6 +24,10 @@ Punchi Battle est une plateforme de battles de punchlines : un thème est ouvert
 
 **Consentement :** chaque compte doit accepter la version courante de la politique ; l’acceptation est enregistrée dans `account_consents` et les policies RLS la vérifient. Les coordonnées ne sont jamais rendues publiques.
 
+## Croissance communautaire
+
+Voir [PUNCHI_GROWTH_ENGINE.md](PUNCHI_GROWTH_ENGINE.md) pour le Season Passport, les Share Cards, les défis communautaires, les règles de vote et la boucle de découverte. Ces fonctions sont des spécifications, pas encore des fonctionnalités déployées.
+
 ## À terminer avant l’ouverture publique
 
 1. Configurer l’URL de redirection et un SMTP personnalisé pour les e-mails.
