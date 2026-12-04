@@ -18,9 +18,9 @@ RUNTIME_SUFFIXES = {".html", ".js", ".mjs", ".cjs", ".css"}
 SECRET_PATTERNS = [
     (re.compile(r"sb_secret_[A-Za-z0-9_-]{12,}"), "clé Supabase secrète détectée dans le code client"),
     (re.compile(r"-----BEGIN (?:RSA |EC )?PRIVATE KEY-----"), "clé privée détectée dans le code"),
-    (re.compile(r"your_jwt_secret|jwt_secret\\s*[:=]\\s*['\"][^'\"]{8,}['\"]", re.I), "secret JWT codé en dur détecté"),
+    (re.compile(r"your_jwt_secret|jwt_secret\s*[:=]\s*['\"][^'\"]{8,}['\"]", re.I), "secret JWT codé en dur détecté"),
 ]
-LOCALHOST = re.compile(r"https?://(?:localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0)(?::\\d+)?", re.I)
+LOCALHOST = re.compile(r"https?://(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?", re.I)
 
 
 class PageParser(HTMLParser):
@@ -158,7 +158,7 @@ def run_review() -> dict:
                 add(errors, "error", relative, message)
         if LOCALHOST.search(text):
             add(errors, "error", relative, "URL localhost détectée dans un fichier applicatif : utiliser une URL publique ou une configuration locale isolée")
-        if re.search(r"\\beval\\s*\\(|\\bnew\\s+Function\\s*\\(", text):
+        if re.search(r"\beval\s*\(|\bnew\s+Function\s*\(", text):
             add(warnings, "warning", relative, "construction ou exécution dynamique de JavaScript à examiner")
         if "document.write(" in text:
             add(warnings, "warning", relative, "document.write() détecté ; préférer des mises à jour DOM sûres")
@@ -172,7 +172,7 @@ def run_review() -> dict:
         html = html_path.read_text(encoding="utf-8")
         if "APP_PUBLIC_URL" not in client or "return APP_PUBLIC_URL;" not in client:
             add(errors, "error", "supabase.js", "redirection Auth non verrouillée sur l’URL publique canonique")
-        if "window.location.href" in re.search(r"function redirectUrl\\(\\)\\s*\\{[^}]*\\}", client, re.S).group(0) if re.search(r"function redirectUrl\\(\\)\\s*\\{[^}]*\\}", client, re.S) else False:
+        if "window.location.href" in re.search(r"function redirectUrl\(\)\s*\{[^}]*\}", client, re.S).group(0) if re.search(r"function redirectUrl\(\)\s*\{[^}]*\}", client, re.S) else False:
             add(errors, "error", "supabase.js", "la redirection Auth dépend encore de l’adresse locale du navigateur")
         for marker in ("pb-cloud-email-confirmation", "pb-cloud-email-verify", "pb-cloud-confirm-code", "pb-cloud-resend-email-code"):
             if marker not in html:
@@ -228,7 +228,7 @@ def main() -> int:
     if args.json_path:
         target = Path(args.json_path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print("Rapport JSON :", target)
     return 1 if report["errors"] else 0
 
