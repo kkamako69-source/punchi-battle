@@ -7,6 +7,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.2?bundl
 
 const SUPABASE_URL = "https://ppuhpuuuxohokuzfctpq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_L17EU-Fw8NBMjTY3dYgWmg_12B8Ty8V";
+const APP_PUBLIC_URL = "https://kkamako69-source.github.io/punchi-battle/";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
@@ -37,6 +38,9 @@ const phoneAuthArea = $("pb-cloud-phone-auth-area");
 const phoneAuthForm = $("pb-cloud-phone-form");
 const phoneCodePanel = $("pb-cloud-phone-code-panel");
 const phoneVerifyForm = $("pb-cloud-phone-verify");
+const emailConfirmationPanel = $("pb-cloud-email-confirmation");
+const emailVerifyForm = $("pb-cloud-email-verify");
+const emailVerifyMessage = $("pb-cloud-email-verify-message");
 const contactForm = $("pb-cloud-contact-form");
 const contactMessage = $("pb-cloud-contact-message");
 const accountConsentForm = $("pb-cloud-existing-consent");
@@ -54,6 +58,7 @@ let currentContacts = null;
 let privacyAccepted = false;
 let profileReady = false;
 let pendingPhone = "";
+let pendingEmailConfirmation = "";
 let activeThemes = [];
 let userVotes = new Set();
 let loadingEntries = false;
@@ -87,10 +92,7 @@ function safeDate(value) {
 }
 
 function redirectUrl() {
-  const url = new URL(window.location.href);
-  url.hash = "";
-  url.search = "";
-  return url.toString();
+  return APP_PUBLIC_URL;
 }
 
 function usernameCandidate(value) {
@@ -190,8 +192,12 @@ async function loadPrivateContacts() {
 function renderSession() {
   const hasSession = Boolean(currentUser);
   const isSignedIn = Boolean(currentUser && privacyAccepted && profileReady && !passwordRecoveryPending);
-  authForms.hidden = hasSession || passwordRecoveryPending;
-  phoneAuthArea.hidden = hasSession || passwordRecoveryPending;
+  const waitingForEmailConfirmation = Boolean(pendingEmailConfirmation);
+  authForms.hidden = hasSession || passwordRecoveryPending || waitingForEmailConfirmation;
+  phoneAuthArea.hidden = hasSession || passwordRecoveryPending || waitingForEmailConfirmation;
+  if (emailConfirmationPanel) {
+    emailConfirmationPanel.hidden = hasSession || passwordRecoveryPending || !waitingForEmailConfirmation;
+  }
   accountPanel.hidden = !hasSession || passwordRecoveryPending;
   accountConsentForm.hidden = !hasSession || privacyAccepted || passwordRecoveryPending;
   recoveryRequestForm.hidden = hasSession || !recoveryRequestForm.dataset.open;
@@ -614,11 +620,94 @@ loginForm.addEventListener("submit", async (event) => {
   }
 });
 
+// A user can reopen the OTP screen after refreshing the page or switching devices.
+$("pb-cloud-open-email-verify").addEventListener("click", () => {
+  const typedEmail = $("pb-cloud-login-email").value.trim().toLowerCase();
+  if (typedEmail) $("pb-cloud-confirm-email").value = typedEmail;
+  pendingEmailConfirmation = typedEmail || "manual";
+  authForms.hidden = true;
+  phoneAuthArea.hidden = true;
+  emailConfirmationPanel.hidden = false;
+  setMessage(emailVerifyMessage, "Saisis l’adresse utilisée lors de l’inscription et le code reçu par e-mail.", "info");
+  $("pb-cloud-confirm-email").focus();
+});
+
+$("pb-cloud-email-back").addEventListener("click", () => {
+  pendingEmailConfirmation = "";
+  emailConfirmationPanel.hidden = true;
+  authForms.hidden = false;
+  phoneAuthArea.hidden = false;
+  setAuthMode("login");
+  setMessage(authMessage, "Tu peux revenir à la connexion. Si ton e-mail n’est pas encore confirmé, ouvre « J’ai reçu un code ».", "info");
+});
+
+emailVerifyForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const email = $("pb-cloud-confirm-email").value.trim().toLowerCase();
+  const token = $("pb-cloud-confirm-code").value.trim().replace(/\s+/g, "");
+  const button = emailVerifyForm.querySelector("button[type=submit]");
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setMessage(emailVerifyMessage, "Saisis l’adresse e-mail utilisée lors de l’inscription.", "error");
+    return;
+  }
+  if (!/^\d{6,8}$/.test(token)) {
+    setMessage(emailVerifyMessage, "Le code doit contenir 6 à 8 chiffres.", "error");
+    return;
+  }
+
+  button.disabled = true;
+  setMessage(emailVerifyMessage, "Vérification du code…", "info");
+  try {
+    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+    if (error) throw error;
+    pendingEmailConfirmation = "";
+    emailConfirmationPanel.hidden = true;
+    emailVerifyForm.reset();
+    if (data.session) {
+      await syncSession(data.session);
+      setMessage(authMessage, "Adresse e-mail confirmée. Ton compte Punchi Battle est prêt.", "success");
+    } else {
+      authForms.hidden = false;
+      phoneAuthArea.hidden = false;
+      setMessage(authMessage, "Adresse e-mail confirmée. Connecte-toi avec ton mot de passe.", "success");
+    }
+  } catch (error) {
+    setMessage(emailVerifyMessage, error.message || "Code incorrect ou expiré. Demande un nouveau code.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("pb-cloud-resend-email-code").addEventListener("click", async () => {
+  const email = $("pb-cloud-confirm-email").value.trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setMessage(emailVerifyMessage, "Saisis d’abord l’adresse e-mail du compte.", "error");
+    return;
+  }
+  const button = $("pb-cloud-resend-email-code");
+  button.disabled = true;
+  setMessage(emailVerifyMessage, "Demande d’un nouveau code…", "info");
+  try {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: APP_PUBLIC_URL }
+    });
+    if (error) throw error;
+    pendingEmailConfirmation = email;
+    setMessage(emailVerifyMessage, "Un nouveau code a été demandé. Vérifie ta boîte de réception et les courriers indésirables.", "success");
+  } catch (error) {
+    setMessage(emailVerifyMessage, error.message || "Impossible de renvoyer le code pour le moment. Respecte le délai anti-spam et réessaie.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
 signupForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const usernameRaw = $("pb-cloud-signup-username").value.trim();
   const username = usernameCandidate(usernameRaw);
-  const email = $("pb-cloud-signup-email").value.trim();
+  const email = $("pb-cloud-signup-email").value.trim().toLowerCase();
   const password = $("pb-cloud-signup-password").value;
   const button = signupForm.querySelector("button[type=submit]");
 
@@ -649,11 +738,19 @@ signupForm.addEventListener("submit", async (event) => {
     if (error) throw error;
 
     if (data.session) {
+      signupForm.reset();
       setMessage(authMessage, "Compte créé et connecté.", "success");
     } else {
-      setMessage(authMessage, "Compte créé. Consulte ta boîte e-mail pour confirmer l’adresse avant de te connecter.", "success");
+      pendingEmailConfirmation = email;
+      $("pb-cloud-confirm-email").value = email;
+      $("pb-cloud-confirm-code").value = "";
+      authForms.hidden = true;
+      phoneAuthArea.hidden = true;
+      emailConfirmationPanel.hidden = false;
+      setMessage(emailVerifyMessage, "Un code de confirmation vient d’être envoyé. Ouvre le message Punchi Battle, recopie le code à usage unique ci-dessous, puis valide.", "success");
+      $("pb-cloud-confirm-code").focus();
+      signupForm.reset();
     }
-    signupForm.reset();
   } catch (error) {
     setMessage(authMessage, error.message || "Inscription impossible.", "error");
   } finally {
