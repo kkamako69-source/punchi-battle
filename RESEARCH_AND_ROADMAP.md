@@ -104,3 +104,29 @@ Sources officielles :
 - Dédupliquer les médias et mettre en cache les résultats côté serveur ; ne pas faire une requête API par visiteur.
 - Prévoir backoff/exponential retry, limites par IP/utilisateur et une file de modération.
 - Maintenir les jeux de test synthétiques distincts des créations et données personnelles des artistes.
+
+## Audit opérationnel vérifié au 4 décembre 2026
+
+Ce bloc remplace les instantanés historiques plus haut pour l'état courant du projet. Les sections datées du 24 novembre sont conservées comme historique.
+
+- Statut Supabase observé : `ACTIVE_HEALTHY`.
+- PostgreSQL : version `17.12.0.000`, région `eu-west-3` (Paris).
+- Migrations appliquées : **12**, jusqu'à `20261124124219_add_member_leaderboard_rank`.
+- Tables du schéma public : **8** — `profiles`, `themes`, `entries`, `votes`, `comments`, `reports`, `profile_contacts`, `account_consents`.
+- Sécurité : RLS activé sur les huit tables ; contrôle SQL effectué le 4 décembre : **22 policies** au total.
+- État des données : les huit tables sont encore vides selon l'inspection live. Aucun profil, texte, vote ou commentaire réel n'a été créé lors de cet audit.
+- Audit Supabase : les contrôles security, performance et health étaient complets, sans finding au seuil warning ; l'advisor de sécurité ne renvoyait aucune alerte.
+- Le frontend utilise une clé publishable `sb_publishable_`, non une clé `service_role`. Aucun secret privé n'a été ajouté au code navigateur lors de l'audit.
+
+### Vérifications restantes avant ouverture publique
+
+1. Configurer le domaine/URL de redirection Supabase Auth, un SMTP personnalisé et un fournisseur SMS approprié.
+2. Ajouter CAPTCHA et limites de débit adaptées au modèle de menace et au budget.
+3. Tester l'inscription, la confirmation e-mail et le parcours SMS avec des comptes de test dédiés.
+4. Tester les droits avec deux membres différents et un visiteur anonyme : lecture publique prévue, isolement des profils/coordonnées, création de participation, vote unique, retrait de vote, signalement et modération.
+5. Vérifier les sauvegardes, la restauration et les journaux pendant les premiers tests.
+6. Activer un premier thème de test uniquement après validation des parcours de modération.
+
+### Limite de cet audit
+
+L'audit a vérifié le statut du projet, la structure, les migrations, les politiques RLS et les advisories. Il **n'a pas** exécuté de parcours d'inscription utilisateur de bout en bout et n'a créé ni modifié aucune donnée. Les 22 politiques sont recensées, mais leur couverture fonctionnelle doit être testée avec des identités de test avant l'ouverture publique.
