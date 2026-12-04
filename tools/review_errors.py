@@ -16,7 +16,7 @@ CONFIG = ROOT / "quality-config.json"
 SKIP_DIRS = {".git", ".github", "node_modules", "vendor", ".venv", "__pycache__", "dist", "build"}
 RUNTIME_SUFFIXES = {".html", ".js", ".mjs", ".cjs", ".css"}
 SECRET_PATTERNS = [
-    (re.compile(r"sb_secret_[A-Za-z0-9_-]{12,}"), "clé Supabase secrète détectée dans le code client"),
+    (re.compile(r"sb_secret_[A-Za-z0-9_-]{12,}|service_role|SUPABASE_SERVICE_ROLE_KEY", re.I), "clé ou rôle privilégié Supabase détecté dans le code client"),
     (re.compile(r"-----BEGIN (?:RSA |EC )?PRIVATE KEY-----"), "clé privée détectée dans le code"),
     (re.compile(r"your_jwt_secret|jwt_secret\s*[:=]\s*['\"][^'\"]{8,}['\"]", re.I), "secret JWT codé en dur détecté"),
 ]
@@ -79,6 +79,9 @@ def inspect_html(path: Path, errors: list[dict], warnings: list[dict]) -> None:
         raw = path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
         add(warnings, "warning", relative, "fichier HTML non UTF-8 ignoré")
+        return
+    if "<!doctype html" not in raw[:2048].lower():
+        add(warnings, "warning", relative, "fragment HTML : contrôles complets ignorés")
         return
     parser = PageParser()
     try:
@@ -172,7 +175,8 @@ def run_review() -> dict:
         html = html_path.read_text(encoding="utf-8")
         if "APP_PUBLIC_URL" not in client or "return APP_PUBLIC_URL;" not in client:
             add(errors, "error", "supabase.js", "redirection Auth non verrouillée sur l’URL publique canonique")
-        if "window.location.href" in re.search(r"function redirectUrl\(\)\s*\{[^}]*\}", client, re.S).group(0) if re.search(r"function redirectUrl\(\)\s*\{[^}]*\}", client, re.S) else False:
+        redirect_function = re.search(r"function redirectUrl\(\)\s*\{[^}]*\}", client, re.S)
+        if redirect_function and "window.location.href" in redirect_function.group(0):
             add(errors, "error", "supabase.js", "la redirection Auth dépend encore de l’adresse locale du navigateur")
         for marker in ("pb-cloud-email-confirmation", "pb-cloud-email-verify", "pb-cloud-confirm-code", "pb-cloud-resend-email-code"):
             if marker not in html:
