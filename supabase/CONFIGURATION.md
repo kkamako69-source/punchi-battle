@@ -94,3 +94,25 @@ Les nouvelles punchlines restent en `pending`. Le navigateur ne peut pas publier
 - `supabase.js` contient uniquement l’URL du projet et une clé `sb_publishable_...`.
 - Ne jamais ajouter `sb_secret_...`, `service_role`, un jeton d’administration, mot de passe PostgreSQL ou secret SMTP/SMS au dépôt.
 - Les coordonnées secondaires sont privées et ne sont jamais renvoyées dans le profil public.
+
+
+## 7. Confirmation e-mail par code à usage unique
+
+Le parcours du site utilise maintenant un code OTP (verifyOtp) au lieu de dépendre du clic sur un lien de confirmation. Cela évite qu’un préchargement automatique d’un service de messagerie consomme le lien avant l’utilisateur.
+
+Dans **Authentication → Email Templates → Confirm signup** :
+
+1. Remplacer le contenu du modèle par le fichier [templates/confirmation.html](templates/confirmation.html).
+2. Conserver la variable exacte {{ .Token }} : ne pas la remplacer par un lien personnalisé.
+3. Enregistrer le modèle, puis tester une nouvelle inscription avec une adresse de test.
+4. Sur le site, saisir le code reçu dans « Vérifier mon e-mail ». Le bouton « Renvoyer un code » respecte les limites anti-spam de Supabase.
+
+Dans **Authentication → URL Configuration**, vérifier une nouvelle fois :
+- **Site URL** : https://kkamako69-source.github.io/punchi-battle/
+- **Redirect URLs** : ajouter exactement la même URL.
+
+Le client web force désormais cette URL publique pour les redirections d’inscription et de récupération. Il ne réutilise plus l’adresse de développement du navigateur.
+
+**Sécurité supplémentaire :** activer **Leaked Password Protection** dans Authentication → Security and Protection. Le contrôle Supabase du 4 décembre 2026 la signalait désactivée.
+
+Ces réglages Auth hébergés doivent être enregistrés dans le tableau de bord Supabase ; ils ne sont pas modifiables par une migration SQL de la base.
