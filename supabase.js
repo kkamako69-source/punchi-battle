@@ -52,6 +52,9 @@ const recoveryRequestMessage = $("pb-cloud-recovery-request-message");
 const passwordRecoveryMessage = $("pb-cloud-password-update-message");
 const PRIVACY_POLICY_VERSION = "PB-PRIVACY-2026-11-V1";
 
+// Explicit initial state: session restoration and password recovery both read this flag.
+let passwordRecoveryPending = false;
+
 let currentUser = null;
 let currentProfile = null;
 let currentContacts = null;
