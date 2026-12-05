@@ -102,6 +102,8 @@ def main() -> int:
         errors.append("édition du profil membre manquante")
     if "passwordRecoveryPending" not in client or "|| passwordRecoveryPending" not in client:
         errors.append("verrouillage des menus pendant la récupération du compte manquant")
+    if not re.search(r"(?m)^let\s+passwordRecoveryPending\s*=\s*false\s*;", client):
+        errors.append("variable passwordRecoveryPending non déclarée à l’initialisation")
     for required in (
         "resetPasswordForEmail",
         "PASSWORD_RECOVERY",

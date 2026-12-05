@@ -26,6 +26,26 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - name: Install pinned Playwright browser tooling
+        run: npm install --no-save --no-package-lock playwright@1.65.2
+      - name: Install Chromium for mobile smoke testing
+        run: npx playwright install --with-deps chromium
+      - name: Start local static site
+        run: python -m http.server 4173 --bind 127.0.0.1 > /tmp/punchi-http.log 2>&1 &
+      - name: Wait for local static site
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/punchi-http.log
+          exit 1
+      - name: Test mobile browser startup and auth screens
+        env:
+          PUNCHI_BASE_URL: http://127.0.0.1:4173/
+        run: node tools/browser_smoke.cjs
       - name: Check inline JavaScript syntax
         run: node tools/check_inline_js.cjs
       - name: Check Supabase ES module syntax
