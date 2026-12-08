@@ -69,6 +69,8 @@ def main() -> int:
         "20261124123123_revoke_inherited_anon_privileges.sql",
         "20261124123627_member_leaderboard_view.sql",
         "20261124124219_add_member_leaderboard_rank.sql",
+        "20261208130018_restrict_authenticated_table_privileges.sql",
+        "20261208130050_restore_member_column_write_privileges.sql",
     )
     migration_files = sorted(path.name for path in (ROOT / "supabase" / "migrations").glob("*.sql"))
     if migration_files != sorted(expected_migrations):
@@ -90,6 +92,16 @@ def main() -> int:
     anon_privileges = read_required(ANON_PRIVILEGES_MIGRATION, "migration de révocation des privilèges anonymes", errors)
     leaderboard = read_required(LEADERBOARD_MIGRATION, "migration du classement membre", errors)
     leaderboard_rank = read_required(LEADERBOARD_RANK_MIGRATION, "migration du rang membre", errors)
+    privilege_restriction = read_required(
+        ROOT / "supabase/migrations/20261208130018_restrict_authenticated_table_privileges.sql",
+        "migration de privilèges SQL minimaux",
+        errors,
+    )
+    column_privileges = read_required(
+        ROOT / "supabase/migrations/20261208130050_restore_member_column_write_privileges.sql",
+        "migration de droits d'écriture par colonne",
+        errors,
+    )
     generated_types = read_required(TYPES, "types TypeScript générés", errors)
     seed = read_required(SEED, "catalogue seed SQL", errors)
 
@@ -218,6 +230,28 @@ def main() -> int:
 
     if "create view public.entry_vote_totals" in hardening:
         errors.append("vue publique privilégiée de votes toujours présente")
+
+    require_fragments(privilege_restriction, (
+        "revoke all privileges on table",
+        "from authenticated",
+        "grant select on table",
+        "grant delete on table",
+        "public.profile_contacts",
+        "public.account_consents",
+    ), "révocation des privilèges de table excessifs", errors)
+
+    require_fragments(column_privileges, (
+        "grant insert (id, username, display_name)",
+        "grant update (username, display_name, bio, avatar_url)",
+        "grant insert (author_id, theme_id, body)",
+        "grant update (body, theme_id)",
+        "grant insert (entry_id, voter_id)",
+        "grant insert (entry_id, author_id, body)",
+        "grant insert (reporter_id, target_type, target_id, category, details)",
+        "grant insert (user_id, backup_email, phone_e164, country_iso2)",
+        "grant update (backup_email, phone_e164, country_iso2)",
+        "grant insert (user_id, consent_code, policy_version)",
+    ), "droits d'écriture membre limités aux colonnes nécessaires", errors)
 
     require_fragments(leaderboard, (
         "create or replace view public.member_leaderboard",
