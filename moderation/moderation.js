@@ -12,6 +12,7 @@ const accessPanel = $("access-denied");
 const accessMessage = $("access-message");
 const app = $("moderation-app");
 const signOutButton = $("sign-out");
+const refreshButton = $("refresh-queues");
 
 function message(node, text, kind = "info") {
   node.textContent = text;
@@ -179,6 +180,15 @@ async function loadComments() {
     .limit(100);
   if (error) throw error;
 
+  const parentEntryIds = [...new Set((data || []).map((comment) => comment.entry_id).filter(Boolean))];
+  const parentEntriesResult = parentEntryIds.length
+    ? await supabase.from("entries")
+        .select("id, body, status, themes!entries_theme_id_fkey(title)")
+        .in("id", parentEntryIds)
+    : { data: [], error: null };
+  if (parentEntriesResult.error) throw parentEntriesResult.error;
+  const parentEntries = new Map((parentEntriesResult.data || []).map((entry) => [entry.id, entry]));
+
   const list = $("comment-queue");
   list.replaceChildren();
   $("comment-count").textContent = String(data?.length || 0);
@@ -195,7 +205,14 @@ async function loadComments() {
       "@" + (profile?.username || "membre") + " · " + formatDate(comment.created_at)
     ));
     item.append(el("p", "item-body", comment.body));
-    item.append(el("div", "item-meta", "Participation : " + comment.entry_id));
+    const parentEntry = parentEntries.get(comment.entry_id);
+    if (parentEntry) {
+      const parentTheme = Array.isArray(parentEntry.themes) ? parentEntry.themes[0] : parentEntry.themes;
+      item.append(el("div", "item-meta", "Sur la punchline · " + (parentTheme?.title || "Thème") + " · " + parentEntry.status));
+      item.append(el("p", "item-body", parentEntry.body));
+    } else {
+      item.append(el("div", "item-meta", "Participation d’origine introuvable · " + comment.entry_id));
+    }
     const actions = el("div", "actions");
     actions.append(actionButton("Publier", "comment-status", comment.id, "button", "published"));
     actions.append(actionButton("Masquer", "comment-status", comment.id, "button-danger", "hidden"));
@@ -213,6 +230,29 @@ async function loadReports() {
     .limit(100);
   if (error) throw error;
 
+  const entryTargetIds = [...new Set((data || []).filter((report) => report.target_type === "entry").map((report) => report.target_id))];
+  const commentTargetIds = [...new Set((data || []).filter((report) => report.target_type === "comment").map((report) => report.target_id))];
+  const [entryTargetsResult, commentTargetsResult] = await Promise.all([
+    entryTargetIds.length
+      ? supabase.from("entries").select("id, body, status").in("id", entryTargetIds)
+      : Promise.resolve({ data: [], error: null }),
+    commentTargetIds.length
+      ? supabase.from("comments").select("id, body, status, entry_id").in("id", commentTargetIds)
+      : Promise.resolve({ data: [], error: null })
+  ]);
+  if (entryTargetsResult.error) throw entryTargetsResult.error;
+  if (commentTargetsResult.error) throw commentTargetsResult.error;
+
+  const commentParentIds = [...new Set((commentTargetsResult.data || []).map((comment) => comment.entry_id).filter(Boolean))];
+  const commentParentsResult = commentParentIds.length
+    ? await supabase.from("entries").select("id, body, status").in("id", commentParentIds)
+    : { data: [], error: null };
+  if (commentParentsResult.error) throw commentParentsResult.error;
+
+  const entryTargets = new Map((entryTargetsResult.data || []).map((entry) => [entry.id, entry]));
+  const commentTargets = new Map((commentTargetsResult.data || []).map((comment) => [comment.id, comment]));
+  const commentParents = new Map((commentParentsResult.data || []).map((entry) => [entry.id, entry]));
+
   const list = $("report-queue");
   list.replaceChildren();
   $("report-count").textContent = String(data?.length || 0);
@@ -228,7 +268,18 @@ async function loadReports() {
       report.target_type + " · " + report.status + " · " + formatDate(report.created_at)
     ));
     item.append(el("p", "item-body", report.details || "Aucun détail fourni."));
-    item.append(el("div", "item-meta", "Cible : " + report.target_id));
+    let target = null;
+    if (report.target_type === "entry") target = entryTargets.get(report.target_id) || null;
+    if (report.target_type === "comment") target = commentTargets.get(report.target_id) || null;
+    item.append(el("div", "item-meta", "Contenu signalé · " + (target?.status || "introuvable")));
+    item.append(el("p", "item-body", target?.body || "Le contenu signalé est introuvable ou a été supprimé."));
+    if (report.target_type === "comment" && target?.entry_id) {
+      const parent = commentParents.get(target.entry_id);
+      if (parent) {
+        item.append(el("div", "item-meta", "Punchline d’origine · " + parent.status));
+        item.append(el("p", "item-body", parent.body));
+      }
+    }
     const actions = el("div", "actions");
     if (report.status === "open") {
       actions.append(actionButton("Prendre en charge", "report-status", report.id, "button-secondary", "reviewing"));
@@ -333,6 +384,16 @@ async function handleAction(event) {
   }
 }
 
+refreshButton.addEventListener("click", async () => {
+  setBusy(refreshButton, true);
+  refreshButton.textContent = "Actualisation…";
+  try {
+    await refreshQueues();
+  } finally {
+    setBusy(refreshButton, false);
+  }
+});
+
 $("theme-form").addEventListener("submit", createTheme);
 $("theme-list").addEventListener("click", handleAction);
 $("entry-queue").addEventListener("click", handleAction);
@@ -362,6 +423,7 @@ async function initialize() {
     }
     accessPanel.hidden = true;
     app.hidden = false;
+    refreshButton.hidden = false;
     await refreshQueues();
   } catch (error) {
     app.hidden = true;
