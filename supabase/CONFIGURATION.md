@@ -113,6 +113,6 @@ Dans **Authentication → URL Configuration**, vérifier une nouvelle fois :
 
 Le client web force désormais cette URL publique pour les redirections d’inscription et de récupération. Il ne réutilise plus l’adresse de développement du navigateur.
 
-**Sécurité supplémentaire :** activer **Leaked Password Protection** dans Authentication → Security and Protection. Le contrôle Supabase du 4 décembre 2026 la signalait désactivée.
+**Sécurité supplémentaire :** activer **Leaked Password Protection** dans Authentication → Security and Protection. Le contrôle Supabase du 8 décembre 2026 la signale toujours désactivée.
 
 Ces réglages Auth hébergés doivent être enregistrés dans le tableau de bord Supabase ; ils ne sont pas modifiables par une migration SQL de la base.
