@@ -40,12 +40,12 @@ Voir [Configuration Supabase](supabase/CONFIGURATION.md) et [Politique de confid
 
 ## Architecture
 
-Le démarrage, les parcours d’accès et le refus d’accès anonyme à la console de modération sont couverts par un test Playwright mobile. Les seize migrations locales correspondent à l’historique Supabase du 8 décembre. Les contrôles navigateur ne remplacent pas les tests de bout en bout avec deux comptes réels.
+Le démarrage, les parcours d’accès et le refus d’accès anonyme à la console de modération sont couverts par un test Playwright mobile. Les dix-sept migrations locales correspondent à l’historique Supabase du 8 décembre. Les contrôles navigateur ne remplacent pas les tests de bout en bout avec deux comptes réels.
 
 
 - `index.html` : shell membre, portail d’accès, menus Arène/Classement/Profil et notice de confidentialité.
 - `supabase.js` : client navigateur épinglé à `@supabase/supabase-js@2.119.2`, avec clé publishable uniquement.
-- `supabase/migrations/` : seize migrations SQL versionnées et appliquées au projet Supabase.
+- `supabase/migrations/` : dix-sept migrations SQL versionnées et appliquées au projet Supabase.
 - `supabase/seed.sql` : six thèmes de départ désactivés.
 - `supabase/database.types.ts` : types TypeScript générés à partir du schéma live.
 - `moderation/` : console de modération distincte, fermée par rôle côté base.
