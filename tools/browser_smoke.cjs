@@ -107,6 +107,8 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
       moderationWidth.content <= moderationWidth.viewport + 2,
       "La page de modération déborde horizontalement sur mobile."
     );
+    assert.deepEqual(pageErrors, [], "Erreur JavaScript non interceptée dans la console de modération.");
+    assert.deepEqual(startupErrors, [], "Erreur de démarrage détectée dans la console de modération.");
 
     console.log(
       "OK : démarrage navigateur mobile, aucun plantage JS, aucun débordement horizontal, " +
