@@ -59,4 +59,4 @@ Le panneau public `/moderation/` n'affiche ses fonctions qu'après un appel à `
 
 ## Protection du texte des participations
 
-La migration `20261208131518_protect_moderated_entry_content` ajoute un trigger SECURITY INVOKER avec `search_path` vide. Un auteur ne peut modifier son texte et son thème que tant que sa participation lui appartient et reste pending. Un modérateur peut changer le statut, mais ne peut pas réécrire le contenu d'un autre membre. Le contrôle statique exige la présence de ce trigger.
+La migration `20261208132023_protect_moderated_entry_content` ajoute un trigger SECURITY INVOKER avec `search_path` vide. Un auteur ne peut modifier son texte et son thème que tant que sa participation lui appartient et reste pending. Un modérateur peut changer le statut, mais ne peut pas réécrire le contenu d'un autre membre. Le contrôle statique exige la présence de ce trigger.
