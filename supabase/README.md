@@ -9,7 +9,7 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 - État observé : `ACTIVE_HEALTHY`
 - PostgreSQL : 17.12
 - **17 migrations appliquées**, avec les préfixes de version désormais alignés entre le dépôt et l’historique Supabase
-- **RLS activé sur les 8 tables publiques et les 2 tables privées de modération**
+- **RLS activé sur les 8 tables publiques et les 2 tables privées de modération** · 26 policies publiques et 1 policy privée
 - **8 tables publiques**, RLS sur chacune ; tables privées `moderators` et `moderation_audit` pour l'administration
 - 6 thèmes de départ, tous inactifs
 - Les profils, participations, votes, commentaires et signalements sont vides ; les 6 thèmes de départ existent mais restent inactifs. Aucun rôle de modération n'est encore attribué.
@@ -37,12 +37,12 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 - Participations et commentaires démarrent avec `status = 'pending'`. Le navigateur membre ne peut pas changer les statuts de modération. Seuls les comptes inscrits dans `private.moderators` peuvent accéder aux files de validation.
 - Une contrainte garantit un seul vote par membre et par participation.
 - Le compteur public des votes est stocké dans `entries.vote_count` et mis à jour par un trigger dans le schéma non exposé `private`. Aucune vue publique privilégiée n’est utilisée.
-- Un helper `SECURITY DEFINER` existe uniquement dans `private`, avec `search_path` vide, vérification de `auth.uid()` et exécution révoquée aux rôles publics.
+- Deux fonctions `SECURITY DEFINER` existent uniquement dans `private` : le compteur de votes et le journal de modération. Elles ont `search_path` vide, vérifient le contexte Auth lorsque nécessaire et leur exécution est révoquée aux rôles clients.
 - Limites serveur : 5 punchlines par compte sur 24 heures, 20 commentaires par heure. Les vérifications sont sérialisées avec un verrou transactionnel.
 - Les dates de création sont produites par PostgreSQL.
 - Les membres ne voient les thèmes que lorsque `is_active`, `opens_at` et `closes_at` autorisent l’accès. Un administrateur/modérateur autorisé peut aussi consulter les thèmes fermés pour les gérer.
 
-Le projet est `ACTIVE_HEALTHY`. Les vérifications SQL du 8 décembre confirment que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables. Les membres ne peuvent plus utiliser TRUNCATE, TRIGGER, REFERENCES ou MAINTAIN ; les droits d’écriture sont limités aux colonnes nécessaires. L’audit du 8 décembre confirme RLS sur les huit tables, aucune permission SELECT/INSERT anonyme, une vue de classement `security_invoker`, et un seul helper `SECURITY DEFINER` dans le schéma non exposé `private`, avec `search_path` vide et EXECUTE révoqué pour les rôles clients. Une alerte Auth reste active : la protection des mots de passe compromis n’est pas activée. Les rôles privés de modération sont en place, mais aucun administrateur n'est encore enregistré. Six index sont signalés comme inutilisés ; la base étant vide, ils ne sont pas supprimés sans mesures de trafic.
+Le projet est `ACTIVE_HEALTHY`. Les vérifications SQL du 8 décembre confirment que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables. Les membres ne peuvent plus utiliser TRUNCATE, TRIGGER, REFERENCES ou MAINTAIN ; les droits d’écriture sont limités aux colonnes nécessaires. L’audit du 8 décembre confirme RLS sur les huit tables, aucune permission SELECT/INSERT anonyme, une vue de classement `security_invoker`, et deux fonctions `SECURITY DEFINER` dans le schéma non exposé `private`, avec `search_path` vide et EXECUTE révoqué pour les rôles clients. Une alerte Auth reste active : la protection des mots de passe compromis n’est pas activée. Les rôles privés de modération sont en place, mais aucun administrateur n'est encore enregistré. Huit index sont signalés comme inutilisés ; les tables d'interaction sont encore vides et les thèmes de départ existent mais sont inactifs. Aucun index n'est supprimé sans mesure de trafic.
 
 ## SMS Congo et international
 
@@ -106,7 +106,7 @@ Le notebook SQL [Punchi Battle — audit continu](https://supabase.com/dashboard
 
 ## Historique des migrations — règle de déploiement
 
-Les 14 fichiers SQL de `migrations/` utilisent les identifiants de version exactement présents dans `supabase_migrations.schema_migrations` sur le projet hébergé. Les fichiers ont été renommés pour corriger une dérive de préfixes ; **leur SQL n’a pas été rejoué ni modifié**.
+Les 17 fichiers SQL de `migrations/` utilisent les identifiants de version exactement présents dans `supabase_migrations.schema_migrations` sur le projet hébergé. Les fichiers ont été renommés pour corriger une dérive de préfixes ; **leur SQL n’a pas été rejoué ni modifié**.
 
 Avant tout `supabase db push`, `migration repair` ou déploiement de schéma :
 
