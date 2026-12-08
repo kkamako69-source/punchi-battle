@@ -8,11 +8,11 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 - API : https://ppuhpuuuxohokuzfctpq.supabase.co
 - État observé : `ACTIVE_HEALTHY`
 - PostgreSQL : 17.12
-- **14 migrations appliquées**, avec les préfixes de version désormais alignés entre le dépôt et l’historique Supabase
-- **22 policies RLS** vérifiées sur les tables métier, et les huit tables sont encore vides au dernier contrôle
-- **8 tables**, RLS sur chacune, **22 policies**
+- **16 migrations appliquées**, avec les préfixes de version désormais alignés entre le dépôt et l’historique Supabase
+- **RLS activé sur les 8 tables publiques et les 2 tables privées de modération**
+- **8 tables publiques**, RLS sur chacune ; tables privées `moderators` et `moderation_audit` pour l'administration
 - 6 thèmes de départ, tous inactifs
-- Les huit tables métier exposées (`profiles`, `themes`, `entries`, `votes`, `comments`, `reports`, `profile_contacts`, `account_consents`) sont actuellement vides ; une identité Auth peut exister séparément sans profil métier.
+- Les profils, participations, votes, commentaires et signalements sont vides ; les 6 thèmes de départ existent mais restent inactifs. Aucun rôle de modération n'est encore attribué.
 
 ## Parcours membre et consentement
 
@@ -34,15 +34,15 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 
 ## Sécurité métier
 
-- Participations et commentaires démarrent avec `status = 'pending'`. Le navigateur ne peut pas changer les statuts de modération.
+- Participations et commentaires démarrent avec `status = 'pending'`. Le navigateur membre ne peut pas changer les statuts de modération. Seuls les comptes inscrits dans `private.moderators` peuvent accéder aux files de validation.
 - Une contrainte garantit un seul vote par membre et par participation.
 - Le compteur public des votes est stocké dans `entries.vote_count` et mis à jour par un trigger dans le schéma non exposé `private`. Aucune vue publique privilégiée n’est utilisée.
 - Un helper `SECURITY DEFINER` existe uniquement dans `private`, avec `search_path` vide, vérification de `auth.uid()` et exécution révoquée aux rôles publics.
 - Limites serveur : 5 punchlines par compte sur 24 heures, 20 commentaires par heure. Les vérifications sont sérialisées avec un verrou transactionnel.
 - Les dates de création sont produites par PostgreSQL.
-- Les thèmes ne sont lisibles que lorsque `is_active`, `opens_at` et `closes_at` autorisent l’accès.
+- Les membres ne voient les thèmes que lorsque `is_active`, `opens_at` et `closes_at` autorisent l’accès. Un administrateur/modérateur autorisé peut aussi consulter les thèmes fermés pour les gérer.
 
-Le projet est `ACTIVE_HEALTHY`. Les vérifications SQL du 8 décembre confirment que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables. Les membres ne peuvent plus utiliser TRUNCATE, TRIGGER, REFERENCES ou MAINTAIN ; les droits d’écriture sont limités aux colonnes nécessaires. L’audit du 8 décembre confirme RLS sur les huit tables, aucune permission SELECT/INSERT anonyme, une vue de classement `security_invoker`, et un seul helper `SECURITY DEFINER` dans le schéma non exposé `private`, avec `search_path` vide et EXECUTE révoqué pour les rôles clients. Une alerte Auth reste active : la protection des mots de passe compromis n’est pas activée. Six index sont signalés comme inutilisés ; la base étant vide, ils ne sont pas supprimés sans mesures de trafic.
+Le projet est `ACTIVE_HEALTHY`. Les vérifications SQL du 8 décembre confirment que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables. Les membres ne peuvent plus utiliser TRUNCATE, TRIGGER, REFERENCES ou MAINTAIN ; les droits d’écriture sont limités aux colonnes nécessaires. L’audit du 8 décembre confirme RLS sur les huit tables, aucune permission SELECT/INSERT anonyme, une vue de classement `security_invoker`, et un seul helper `SECURITY DEFINER` dans le schéma non exposé `private`, avec `search_path` vide et EXECUTE révoqué pour les rôles clients. Une alerte Auth reste active : la protection des mots de passe compromis n’est pas activée. Les rôles privés de modération sont en place, mais aucun administrateur n'est encore enregistré. Six index sont signalés comme inutilisés ; la base étant vide, ils ne sont pas supprimés sans mesures de trafic.
 
 ## SMS Congo et international
 
@@ -58,7 +58,7 @@ Les menus Battles, Classement et Mon profil sont verrouillés avant connexion et
 - CAPTCHA et limites OTP à configurer pour maîtriser les coûts SMS.
 - L’identité et le contact du responsable du traitement restent à compléter dans la notice.
 - La notice doit faire l’objet d’une vérification juridique avant un lancement en République du Congo et à l’international.
-- Une interface de modération protégée reste à construire.
+- La console de modération dédiée est dans `moderation/`. L'accès est vérifié par `public.is_moderator()` et les décisions sont journalisées dans `private.moderation_audit`. Le premier rôle `admin` doit être attribué manuellement après vérification de l'UUID Auth.
 
 ## Audit réutilisable
 
@@ -92,6 +92,9 @@ Le notebook SQL [Punchi Battle — audit continu](https://supabase.com/dashboard
 - `migrations/20261124124219_add_member_leaderboard_rank.sql` — rang global réel, même au-delà du Top 50.
 - `migrations/20261208130018_restrict_authenticated_table_privileges.sql` — retrait des privilèges administratifs de table inutiles.
 - `migrations/20261208130050_restore_member_column_write_privileges.sql` — réattribution des seuls champs modifiables par les membres.
+- `migrations/20261208130942_secure_moderation_roles_and_workflows.sql` — rôles privés, console métier protégée et journal d'audit.
+- `migrations/20261208131040_optimize_moderator_policy_checks.sql` — consolidation des policies et index pour la modération.
+- `moderation/index.html` et `moderation/moderation.js` — interface et client de modération.
 - `seed.sql` — six thèmes inactifs.
 - `../supabase.js` — client navigateur épinglé à `@supabase/supabase-js@2.119.2`.
 - `database.types.ts` — types TypeScript générés depuis le schéma live.
@@ -112,3 +115,13 @@ Avant tout `supabase db push`, `migration repair` ou déploiement de schéma :
 4. n’appliquer que les nouvelles migrations dont le préfixe n’existe pas déjà dans l’historique distant.
 
 Ne jamais utiliser `migration repair` pour masquer un écart sans avoir comparé le SQL réellement appliqué.
+
+
+## Rôles et console de modération
+
+La console se trouve dans `moderation/`. Les permissions ne reposent pas sur un bouton caché :
+- `private.moderators` associe un UUID Auth vérifié à `admin` ou `moderator`. Aucun droit d'ajout ou de modification de rôle n'est exposé au navigateur.
+- `public.is_moderator()` est une fonction `SECURITY INVOKER`, avec `search_path` vide et vérification du consentement courant.
+- RLS n'accorde aux modérateurs que la gestion des thèmes, la lecture des files et la modification du statut de contenu ou de signalement.
+- `private.moderation_audit` est un journal interne sans GRANT client ni policy de lecture. Le linter `rls_enabled_no_policy` peut donc signaler cette table privée : c'est intentionnel, elle est écrite par un trigger contrôlé et n'est pas consultable depuis le navigateur.
+- Aucun modérateur n'est enregistré pour l'instant. Suivre `MODERATION.md` pour attribuer le premier administrateur après vérification manuelle de l'UUID.
