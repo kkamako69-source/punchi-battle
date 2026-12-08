@@ -2,7 +2,7 @@
 
 ## État vérifié le 8 décembre 2026
 
-Le projet hébergé `ppuhpuuuxohokuzfctpq` contient 12 migrations. Les préfixes des 12 fichiers de `supabase/migrations/` correspondent maintenant exactement aux versions listées par `supabase_migrations.schema_migrations`.
+Le projet hébergé `ppuhpuuuxohokuzfctpq` contient 14 migrations. Les préfixes des 12 fichiers de `supabase/migrations/` correspondent maintenant exactement aux versions listées par `supabase_migrations.schema_migrations`.
 
 Cette correction a renommé les fichiers locaux pour rétablir la traçabilité. Elle n'a exécuté aucun SQL et n'a modifié aucune table, policy, donnée, clé ni configuration Auth.
 
@@ -31,3 +31,18 @@ Avant tout déploiement d'une nouvelle migration, faire une sauvegarde vérifiab
 ## Contrôles automatiques du dépôt
 
 `python tools/check_supabase_schema.py` vérifie les contrats de sécurité SQL et la liste exacte des 12 versions suivies par Git. Le test est statique : il ne remplace pas un test pgTAP ni une comparaison réelle avec la base distante.
+
+
+## Durcissement des privilèges membres — 8 décembre 2026
+
+Deux migrations supplémentaires appliquées au projet distant limitent désormais les droits :
+- `20261208130018_restrict_authenticated_table_privileges` retire les privilèges administratifs au niveau table, tout en gardant SELECT et les suppressions métier autorisées par RLS.
+- `20261208130050_restore_member_column_write_privileges` accorde INSERT/UPDATE uniquement aux colonnes nécessaires au parcours membre.
+
+Contrôle après déploiement :
+- toutes les permissions de table `TRUNCATE`, `TRIGGER`, `REFERENCES` et `MAINTAIN` sont false pour `authenticated` ;
+- les seules suppressions de table sont entries, votes, comments et profile_contacts, sous RLS ;
+- les champs d'écriture attendus sont testés avec `has_column_privilege` ;
+- aucun droit de lecture/écriture anonyme n'a été ajouté.
+
+Le second contrôle a été exécuté immédiatement après le premier déploiement afin de vérifier que les droits métier par colonne fonctionnaient encore ; l'état final a été confirmé par des requêtes SQL sur la base hébergée.
