@@ -20,7 +20,7 @@ LEADERBOARD_MIGRATION = ROOT / "supabase/migrations/20261124123627_member_leader
 LEADERBOARD_RANK_MIGRATION = ROOT / "supabase/migrations/20261124124219_add_member_leaderboard_rank.sql"
 MODERATION_MIGRATION = ROOT / "supabase/migrations/20261208130942_secure_moderation_roles_and_workflows.sql"
 MODERATION_POLICY_MIGRATION = ROOT / "supabase/migrations/20261208131040_optimize_moderator_policy_checks.sql"
-CONTENT_GUARD_MIGRATION = ROOT / "supabase/migrations/20261208131518_protect_moderated_entry_content.sql"
+CONTENT_GUARD_MIGRATION = ROOT / "supabase/migrations/20261208132023_protect_moderated_entry_content.sql"
 TYPES = ROOT / "supabase/database.types.ts"
 SEED = ROOT / "supabase/seed.sql"
 
@@ -76,7 +76,7 @@ def main() -> int:
         "20261208130050_restore_member_column_write_privileges.sql",
         "20261208130942_secure_moderation_roles_and_workflows.sql",
         "20261208131040_optimize_moderator_policy_checks.sql",
-        "20261208131518_protect_moderated_entry_content.sql",
+        "20261208132023_protect_moderated_entry_content.sql",
     )
     migration_files = sorted(path.name for path in (ROOT / "supabase" / "migrations").glob("*.sql"))
     if migration_files != sorted(expected_migrations):
