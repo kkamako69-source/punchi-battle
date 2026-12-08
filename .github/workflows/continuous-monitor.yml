@@ -26,7 +26,7 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 --retry-delay 5 \
             "https://kkamako69-source.github.io/punchi-battle/politique-confidentialite.html" -o /dev/null
 
-      - name: Check Supabase Auth and Data API
+      - name: Check Supabase Auth and anonymous Data API protection
         run: |
           SUPABASE_URL="$(sed -n 's/^const SUPABASE_URL = "\(.*\)";$/\1/p' supabase.js)"
           SUPABASE_KEY="$(sed -n 's/^const SUPABASE_PUBLISHABLE_KEY = "\(.*\)";$/\1/p' supabase.js)"
@@ -35,11 +35,29 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 --retry-delay 5 \
             "$SUPABASE_URL/auth/v1/health" \
             -H "apikey: $SUPABASE_KEY" -o /dev/null
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 5 \
-            "$SUPABASE_URL/rest/v1/themes?select=id&limit=0" \
-            -H "apikey: $SUPABASE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_KEY" -o /dev/null
-          echo "Site, Supabase Auth et accès de lecture Data API : OK."
+          # Publishable keys are not JWTs: send them only in the apikey header.
+          # Anonymous SELECT is intentionally denied by the project's table grants.
+          DATA_API_STATUS="$(curl --silent --show-error --location --retry 3 --retry-delay 5 \
+            --output /tmp/punchi-data-api-response.json \
+            --write-out '%{http_code}' \
+            "$SUPABASE_URL/rest/v1/themes?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY")"
+          case "$DATA_API_STATUS" in
+            401|403)
+              echo "OK: accès anonyme au Data API refusé comme prévu (HTTP $DATA_API_STATUS)."
+              ;;
+            2??)
+              echo "ERREUR: le Data API autorise une lecture anonyme inattendue (HTTP $DATA_API_STATUS)."
+              cat /tmp/punchi-data-api-response.json
+              exit 1
+              ;;
+            *)
+              echo "ERREUR: statut inattendu du Data API (HTTP $DATA_API_STATUS)."
+              cat /tmp/punchi-data-api-response.json
+              exit 1
+              ;;
+          esac
+          echo "Site, Supabase Auth et protection des données anonymes : OK."
 
       - name: Open a GitHub issue when a check fails
         if: failure()
@@ -76,6 +94,7 @@ jobs:
               print("Incident ouvert dans GitHub.")
           else:
               print("Un incident de surveillance est déjà ouvert ; aucun doublon créé.")
+          PY
 
       - name: Close the monitoring issue after recovery
         if: success()
@@ -106,3 +125,4 @@ jobs:
                   with urlopen(req, timeout=20):
                       pass
                   print("Incident de surveillance fermé après rétablissement.")
+          PY
