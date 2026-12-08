@@ -2,14 +2,14 @@
 
 Punchi Battle est une plateforme de battles de punchlines : un thème est ouvert, les MC proposent leurs textes, une modération valide les participations, puis les membres votent.
 
-## État au 24 novembre 2026
+## État vérifié au 8 décembre 2026
 
 - Le site possède un portail d’inscription/connexion par e-mail ou téléphone.
 - Les menus **Arène**, **Classement** et **Mon profil** sont trois écrans distincts ; ils restent verrouillés tant que le compte n’est pas authentifié et que la version courante de la politique n’a pas été acceptée.
-- La base PostgreSQL utilise huit tables, RLS sur chacune et 22 politiques.
+- La base PostgreSQL utilise huit tables, RLS sur chacune et 22 politiques ; l'audit SQL du 8 décembre confirme que le rôle `anon` ne détient aucun privilège SELECT/INSERT/UPDATE/DELETE sur ces huit tables.
 - Les coordonnées principales restent dans Supabase Auth. Les coordonnées secondaires sont dans une table privée distincte.
-- Les visiteurs anonymes n’ont aucun privilège SQL de lecture ou d’écriture sur les huit tables.
-- Les six thèmes sont volontairement fermés jusqu’à ce que la modération soit prête.
+- Les visiteurs anonymes n’ont aucun privilège SQL de lecture ou d’écriture sur les huit tables. Les huit tables sont encore vides au dernier contrôle ; le système est préparé, mais aucune activité réelle de membre n'a encore été observée.
+- Les six thèmes sont volontairement fermés jusqu’à ce que la modération soit prête. L'audit Supabase signale aussi que la protection contre les mots de passe compromis est désactivée ; elle doit être activée avant l'ouverture publique.
 - L’ancienne maquette locale est conservée dans le code historique, mais elle est masquée dans le parcours membre : aucun faux score n’est présenté comme un résultat réel.
 
 ## Parcours de compte
