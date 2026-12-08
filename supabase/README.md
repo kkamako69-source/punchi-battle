@@ -1,6 +1,6 @@
 # Punchi Battle — backend Supabase
 
-## État réel au 24 novembre 2026
+## État vérifié au 8 décembre 2026
 
 Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-west-3` (Paris). Le devis initial de création était de **0 USD/mois** ; les SMS, SMTP tiers, dépassements, services et plans additionnels peuvent coûter de l’argent.
 
@@ -8,10 +8,10 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 - API : https://ppuhpuuuxohokuzfctpq.supabase.co
 - État observé : `ACTIVE_HEALTHY`
 - PostgreSQL : 17.12
-- **12 migrations appliquées**
+- **12 migrations appliquées**, avec les préfixes de version désormais alignés entre le dépôt et l’historique Supabase
 - **8 tables**, RLS sur chacune, **22 policies**
 - 6 thèmes de départ, tous inactifs
-- Aucun compte, aucune participation, aucun vote, aucun commentaire et aucune coordonnée secondaire réelle n’ont encore été enregistrés.
+- Les huit tables métier exposées (`profiles`, `themes`, `entries`, `votes`, `comments`, `reports`, `profile_contacts`, `account_consents`) sont actuellement vides ; une identité Auth peut exister séparément sans profil métier.
 
 ## Parcours membre et consentement
 
@@ -41,7 +41,7 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 - Les dates de création sont produites par PostgreSQL.
 - Les thèmes ne sont lisibles que lorsque `is_active`, `opens_at` et `closes_at` autorisent l’accès.
 
-Les vérifications SQL confirment actuellement que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables. Les conseillers Supabase ne remontent aucune alerte de sécurité ou de santé. Les alertes performance restantes concernent des index non encore utilisés sur une base vide.
+Les vérifications SQL confirment actuellement que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables. L’audit du 8 décembre confirme RLS sur les huit tables, aucune permission SELECT/INSERT anonyme, une vue de classement `security_invoker`, et un seul helper `SECURITY DEFINER` dans le schéma non exposé `private`, avec `search_path` vide et EXECUTE révoqué pour les rôles clients. Une alerte Auth reste active : la protection des mots de passe compromis n’est pas activée. Six index sont signalés comme inutilisés ; la base étant vide, ils ne sont pas supprimés sans mesures de trafic.
 
 ## SMS Congo et international
 
@@ -77,21 +77,35 @@ Le notebook SQL [Punchi Battle — audit continu](https://supabase.com/dashboard
 
 ## Fichiers et migrations
 
-- `migrations/202611210001_punchi_battle_schema.sql` — schéma initial et RLS.
-- `migrations/20261124095000_add_fk_owner_indexes.sql` — index de clés étrangères.
-- `migrations/20261124121800_harden_write_paths_and_vote_totals.sql` — droits d’insertion limités et limites anti-spam.
-- `migrations/20261124122000_replace_vote_view_with_private_counter.sql` — compteur de votes privé.
-- `migrations/20261124123000_serialize_rate_limits.sql` — verrou transactionnel des limites.
-- `migrations/20261124123500_filter_themes_by_open_window.sql` — visibilité des thèmes selon leurs fenêtres.
-- `migrations/20261124122000_private_contact_details.sql` — coordonnées secondaires privées.
-- `migrations/20261124130000_record_privacy_consent.sql` — registre append-only des consentements.
-- `migrations/20261124131000_require_current_member_consent.sql` — consentement obligatoire dans les policies.
-- `migrations/20261124131500_revoke_inherited_anon_privileges.sql` — suppression des privilèges anonymes hérités.
+- `migrations/20261124094834_punchi_battle_initial_schema.sql` — schéma initial et RLS.
+- `migrations/20261124094858_add_fk_owner_indexes.sql` — index de clés étrangères.
+- `migrations/20261124115033_harden_write_paths_and_vote_totals.sql` — droits d’insertion limités et limites anti-spam.
+- `migrations/20261124115146_replace_vote_view_with_private_counter.sql` — compteur de votes privé.
+- `migrations/20261124120218_serialize_rate_limits.sql` — verrou transactionnel des limites.
+- `migrations/20261124120352_filter_themes_by_open_window.sql` — visibilité des thèmes selon leurs fenêtres.
+- `migrations/20261124122100_private_contact_details.sql` — coordonnées secondaires privées.
+- `migrations/20261124122546_record_privacy_consent.sql` — registre append-only des consentements.
+- `migrations/20261124123045_require_current_member_consent.sql` — consentement obligatoire dans les policies.
+- `migrations/20261124123123_revoke_inherited_anon_privileges.sql` — suppression des privilèges anonymes hérités.
 - `migrations/20261124132000_member_leaderboard_view.sql` — vue de classement `SECURITY INVOKER` respectant RLS.
-- `migrations/20261124132500_add_member_leaderboard_rank.sql` — rang global réel, même au-delà du Top 50.
+- `migrations/20261124124219_add_member_leaderboard_rank.sql` — rang global réel, même au-delà du Top 50.
 - `seed.sql` — six thèmes inactifs.
 - `../supabase.js` — client navigateur épinglé à `@supabase/supabase-js@2.119.2`.
 - `database.types.ts` — types TypeScript générés depuis le schéma live.
 - `database.types.ts` — types TypeScript générés du schéma live (à régénérer après chaque migration).
 - `CONFIGURATION.md` — réglages Auth/SMTP/SMS.
 - `../politique-confidentialite.html` — notice provisoire à compléter.
+
+
+## Historique des migrations — règle de déploiement
+
+Les 12 fichiers SQL de `migrations/` utilisent les identifiants de version exactement présents dans `supabase_migrations.schema_migrations` sur le projet hébergé. Les fichiers ont été renommés pour corriger une dérive de préfixes ; **leur SQL n’a pas été rejoué ni modifié**.
+
+Avant tout `supabase db push`, `migration repair` ou déploiement de schéma :
+
+1. vérifier `supabase migration list` contre les versions distantes ;
+2. faire tourner les tests sur un projet de développement isolé ;
+3. contrôler le diff SQL et les advisors ;
+4. n’appliquer que les nouvelles migrations dont le préfixe n’existe pas déjà dans l’historique distant.
+
+Ne jamais utiliser `migration repair` pour masquer un écart sans avoir comparé le SQL réellement appliqué.
