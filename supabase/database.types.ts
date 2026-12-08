@@ -1,6 +1,5 @@
-// Generated from the live Punchi Battle Supabase schema on 24 November 2026.
-// Regenerate after every database migration. This file contains schema types only,
-// never API keys, contact rows, user records, or other private data.
+// Generated from the live Punchi Battle Supabase schema on 8 December 2026.
+// Includes public and private database types. No secrets or user records.
 
 export type Json =
   | string
@@ -16,6 +15,78 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
+  private: {
+    Tables: {
+      moderation_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          from_state: string | null
+          id: string
+          target_id: string
+          target_table: string
+          to_state: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          from_state?: string | null
+          id?: string
+          target_id: string
+          target_table: string
+          to_state?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          from_state?: string | null
+          id?: string
+          target_id?: string
+          target_table?: string
+          to_state?: string | null
+        }
+        Relationships: []
+      }
+      moderators: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       account_consents: {
@@ -26,6 +97,7 @@ export type Database = {
           policy_version: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           consent_code: string
@@ -51,6 +123,7 @@ export type Database = {
           id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -95,6 +168,7 @@ export type Database = {
           updated_at: string
           vote_count: number
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -142,6 +216,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           backup_email?: string | null
           contact_consent_at?: string | null
@@ -172,6 +247,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string
@@ -203,6 +279,7 @@ export type Database = {
           target_id: string
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -244,6 +321,7 @@ export type Database = {
           slug: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           closes_at?: string | null
           created_at?: string
@@ -273,6 +351,7 @@ export type Database = {
           id: string
           voter_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entry_id: string
@@ -313,6 +392,7 @@ export type Database = {
           username: string | null
           votes_total: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "entries_author_id_fkey"
@@ -325,7 +405,7 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      is_moderator: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
@@ -454,6 +534,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  private: {
+    Enums: {},
+  },
   public: {
     Enums: {},
   },

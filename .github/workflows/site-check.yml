@@ -50,6 +50,8 @@ jobs:
         run: node tools/check_inline_js.cjs
       - name: Check Supabase ES module syntax
         run: node --input-type=module --check < supabase.js
+      - name: Check moderation ES module syntax
+        run: node --input-type=module --check < moderation/moderation.js
       - name: Check Supabase schema safeguards
         run: python tools/check_supabase_schema.py
       - name: Check live Supabase frontend contract

@@ -82,10 +82,37 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
       await page.locator("#pb-cloud-confirm-code").isVisible(),
       "Le champ de code de confirmation e-mail n'est pas visible."
     );
+    assert(
+      await page.locator("#pb-cloud-moderation-link").isHidden(),
+      "Le lien de modération ne doit pas être exposé à un visiteur non connecté."
+    );
+
+    const moderationUrl = new URL("moderation/", baseUrl).toString();
+    const moderationResponse = await page.goto(moderationUrl, {
+      waitUntil: "domcontentloaded",
+      timeout: 60_000,
+    });
+    assert(moderationResponse && moderationResponse.ok(), "La page de modération ne répond pas.");
+    await page.locator("#access-denied").waitFor({ state: "visible", timeout: 15_000 });
+    assert(await page.locator("#moderation-app").isHidden(), "Un visiteur anonyme ne doit jamais voir le panneau de modération.");
+    assert(
+      (await page.locator("#access-message").innerText()).includes("Aucune session active"),
+      "La page de modération doit indiquer clairement qu'une session est requise."
+    );
+    const moderationWidth = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    assert(
+      moderationWidth.content <= moderationWidth.viewport + 2,
+      "La page de modération déborde horizontalement sur mobile."
+    );
+    assert.deepEqual(pageErrors, [], "Erreur JavaScript non interceptée dans la console de modération.");
+    assert.deepEqual(startupErrors, [], "Erreur de démarrage détectée dans la console de modération.");
 
     console.log(
       "OK : démarrage navigateur mobile, aucun plantage JS, aucun débordement horizontal, " +
-      "onglets Connexion/Inscription et écran OTP accessibles. Aucun compte ni e-mail créé."
+      "onglets Connexion/Inscription, écran OTP et refus d'accès anonyme à la modération accessibles. Aucun compte ni e-mail créé."
     );
   } finally {
     await browser.close();

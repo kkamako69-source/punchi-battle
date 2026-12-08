@@ -4,12 +4,17 @@
     "index.html",
     "supabase.js",
     "supabase/CONFIGURATION.md",
-    "supabase/templates/confirmation.html"
+    "supabase/templates/confirmation.html",
+    "moderation/index.html",
+    "moderation/moderation.js",
+    "supabase/MODERATION.md"
   ],
   "canonical_url": "https://kkamako69-source.github.io/punchi-battle/",
   "external_setup_required": [
     "Dans Supabase Auth > URL Configuration, définir Site URL et Redirect URLs sur l’URL publique officielle du site.",
     "Dans Supabase Auth > Email Templates > Confirm signup, appliquer le modèle OTP supabase/templates/confirmation.html.",
-    "Dans Supabase Auth > Security and Protection, activer Leaked Password Protection et vérifier CAPTCHA, limites et SMTP."
+    "Dans Supabase Auth > Security and Protection, activer Leaked Password Protection et vérifier CAPTCHA, limites et SMTP.",
+    "Dans Supabase Auth > Security and Protection, activer Leaked Password Protection avant l’ouverture publique.",
+    "Vérifier l’UUID Auth du propriétaire et lui attribuer explicitement le rôle admin selon supabase/MODERATION.md ; ne jamais promouvoir automatiquement un compte."
   ]
 }

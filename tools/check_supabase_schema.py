@@ -18,6 +18,9 @@ MEMBER_CONSENT_MIGRATION = ROOT / "supabase/migrations/20261124123045_require_cu
 ANON_PRIVILEGES_MIGRATION = ROOT / "supabase/migrations/20261124123123_revoke_inherited_anon_privileges.sql"
 LEADERBOARD_MIGRATION = ROOT / "supabase/migrations/20261124123627_member_leaderboard_view.sql"
 LEADERBOARD_RANK_MIGRATION = ROOT / "supabase/migrations/20261124124219_add_member_leaderboard_rank.sql"
+MODERATION_MIGRATION = ROOT / "supabase/migrations/20261208130942_secure_moderation_roles_and_workflows.sql"
+MODERATION_POLICY_MIGRATION = ROOT / "supabase/migrations/20261208131040_optimize_moderator_policy_checks.sql"
+CONTENT_GUARD_MIGRATION = ROOT / "supabase/migrations/20261208132023_protect_moderated_entry_content.sql"
 TYPES = ROOT / "supabase/database.types.ts"
 SEED = ROOT / "supabase/seed.sql"
 
@@ -71,11 +74,14 @@ def main() -> int:
         "20261124124219_add_member_leaderboard_rank.sql",
         "20261208130018_restrict_authenticated_table_privileges.sql",
         "20261208130050_restore_member_column_write_privileges.sql",
+        "20261208130942_secure_moderation_roles_and_workflows.sql",
+        "20261208131040_optimize_moderator_policy_checks.sql",
+        "20261208132023_protect_moderated_entry_content.sql",
     )
     migration_files = sorted(path.name for path in (ROOT / "supabase" / "migrations").glob("*.sql"))
     if migration_files != sorted(expected_migrations):
         errors.append(
-            "historique local des migrations différent des 12 versions déjà appliquées dans Supabase"
+            "historique local des migrations différent des 17 versions déjà appliquées dans Supabase"
         )
     migration_versions = [name.split("_", 1)[0] for name in migration_files]
     if len(migration_versions) != len(set(migration_versions)):
@@ -102,6 +108,9 @@ def main() -> int:
         "migration de droits d'écriture par colonne",
         errors,
     )
+    moderation = read_required(MODERATION_MIGRATION, "migration de modération sécurisée", errors)
+    moderation_policy = read_required(MODERATION_POLICY_MIGRATION, "migration d'optimisation des policies de modération", errors)
+    content_guard = read_required(CONTENT_GUARD_MIGRATION, "protection du contenu des participations modérées", errors)
     generated_types = read_required(TYPES, "types TypeScript générés", errors)
     seed = read_required(SEED, "catalogue seed SQL", errors)
 
@@ -253,6 +262,50 @@ def main() -> int:
         "grant insert (user_id, consent_code, policy_version)",
     ), "droits d'écriture membre limités aux colonnes nécessaires", errors)
 
+    require_fragments(moderation, (
+        "create table if not exists private.moderators",
+        "alter table private.moderators enable row level security",
+        "moderators_read_self",
+        "revoke all on table private.moderators from public, anon, authenticated",
+        "grant select on table private.moderators to authenticated",
+        "create table if not exists private.moderation_audit",
+        "alter table private.moderation_audit enable row level security",
+        "revoke all on table private.moderation_audit from public, anon, authenticated",
+        "create or replace function public.is_moderator()",
+        "security invoker",
+        "set search_path = ''",
+        "revoke all on function public.is_moderator() from public, anon",
+        "grant execute on function public.is_moderator() to authenticated",
+        "create or replace function private.record_moderation_event()",
+        "security definer",
+        "revoke all on function private.record_moderation_event() from public, anon, authenticated",
+        "create trigger entries_moderation_audit",
+        "create trigger comments_moderation_audit",
+        "create trigger reports_moderation_audit",
+    ), "rôles et journal de modération", errors)
+
+    require_fragments(content_guard, (
+        "create or replace function private.protect_entry_content_updates()",
+        "security invoker",
+        "set search_path = ''",
+        "auth.uid()",
+        "old.status = 'pending'",
+        "revoke all on function private.protect_entry_content_updates() from public, anon, authenticated",
+        "create trigger entries_protect_content_updates",
+        "before update of body, theme_id on public.entries",
+    ), "protection du texte contre les modifications de modération", errors)
+
+    require_fragments(moderation_policy, (
+        "create policy themes_read_active",
+        "or public.is_moderator()",
+        "create policy entries_read_published_or_own",
+        "create policy entries_edit_own_pending",
+        "create policy comments_read_published_or_own",
+        "create policy reports_read_own",
+        "create index if not exists moderators_created_by_idx",
+        "create index if not exists moderation_audit_actor_created_idx",
+    ), "policies RLS optimisées de modération", errors)
+
     require_fragments(leaderboard, (
         "create or replace view public.member_leaderboard",
         "with (security_invoker = true)",
@@ -268,6 +321,9 @@ def main() -> int:
         "account_consents:",
         "member_leaderboard:",
         "rank_number:",
+        "moderators:",
+        "moderation_audit:",
+        "is_moderator:",
     ), "types TypeScript synchronisés", errors)
 
     require_fragments(leaderboard_rank, (
@@ -288,7 +344,7 @@ def main() -> int:
         return 1
 
     print(
-        "OK : 8 tables, 22 policies attendues, RLS, consentement versionné, "
+        "OK : 8 tables publiques, schéma privé, rôles de modération, RLS, consentement versionné, "
         "coordonnées privées, absence d'accès anonyme, privilèges limités, "
         "anti-spam, compteur de votes privé, classement et rang membre vérifiés."
     )
