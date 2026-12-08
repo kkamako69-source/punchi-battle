@@ -94,7 +94,7 @@ Le notebook SQL [Punchi Battle — audit continu](https://supabase.com/dashboard
 - `migrations/20261208130050_restore_member_column_write_privileges.sql` — réattribution des seuls champs modifiables par les membres.
 - `migrations/20261208130942_secure_moderation_roles_and_workflows.sql` — rôles privés, console métier protégée et journal d'audit.
 - `migrations/20261208131040_optimize_moderator_policy_checks.sql` — consolidation des policies et index pour la modération.
-- `migrations/20261208131518_protect_moderated_entry_content.sql` — empêche un modérateur de réécrire le texte d'un autre MC ; seule la validation/masquage du statut est autorisée.
+- `migrations/20261208132023_protect_moderated_entry_content.sql` — empêche un modérateur de réécrire le texte d'un autre MC ; seule la validation/masquage du statut est autorisée.
 - `moderation/index.html` et `moderation/moderation.js` — interface et client de modération.
 - `seed.sql` — six thèmes inactifs.
 - `../supabase.js` — client navigateur épinglé à `@supabase/supabase-js@2.119.2`.
