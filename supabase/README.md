@@ -8,7 +8,7 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 - API : https://ppuhpuuuxohokuzfctpq.supabase.co
 - État observé : `ACTIVE_HEALTHY`
 - PostgreSQL : 17.12
-- **16 migrations appliquées**, avec les préfixes de version désormais alignés entre le dépôt et l’historique Supabase
+- **17 migrations appliquées**, avec les préfixes de version désormais alignés entre le dépôt et l’historique Supabase
 - **RLS activé sur les 8 tables publiques et les 2 tables privées de modération**
 - **8 tables publiques**, RLS sur chacune ; tables privées `moderators` et `moderation_audit` pour l'administration
 - 6 thèmes de départ, tous inactifs
@@ -94,6 +94,7 @@ Le notebook SQL [Punchi Battle — audit continu](https://supabase.com/dashboard
 - `migrations/20261208130050_restore_member_column_write_privileges.sql` — réattribution des seuls champs modifiables par les membres.
 - `migrations/20261208130942_secure_moderation_roles_and_workflows.sql` — rôles privés, console métier protégée et journal d'audit.
 - `migrations/20261208131040_optimize_moderator_policy_checks.sql` — consolidation des policies et index pour la modération.
+- `migrations/20261208131518_protect_moderated_entry_content.sql` — empêche un modérateur de réécrire le texte d'un autre MC ; seule la validation/masquage du statut est autorisée.
 - `moderation/index.html` et `moderation/moderation.js` — interface et client de modération.
 - `seed.sql` — six thèmes inactifs.
 - `../supabase.js` — client navigateur épinglé à `@supabase/supabase-js@2.119.2`.
