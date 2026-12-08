@@ -6,18 +6,18 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-MIGRATION = ROOT / "supabase/migrations/202611210001_punchi_battle_schema.sql"
-INDEX_MIGRATION = ROOT / "supabase/migrations/20261124095000_add_fk_owner_indexes.sql"
-HARDENING_MIGRATION = ROOT / "supabase/migrations/20261124121800_harden_write_paths_and_vote_totals.sql"
-COUNTER_MIGRATION = ROOT / "supabase/migrations/20261124122000_replace_vote_view_with_private_counter.sql"
-RATE_LIMIT_LOCK_MIGRATION = ROOT / "supabase/migrations/20261124123000_serialize_rate_limits.sql"
-THEME_WINDOW_MIGRATION = ROOT / "supabase/migrations/20261124123500_filter_themes_by_open_window.sql"
-CONTACT_MIGRATION = ROOT / "supabase/migrations/20261124122000_private_contact_details.sql"
-CONSENT_MIGRATION = ROOT / "supabase/migrations/20261124130000_record_privacy_consent.sql"
-MEMBER_CONSENT_MIGRATION = ROOT / "supabase/migrations/20261124131000_require_current_member_consent.sql"
-ANON_PRIVILEGES_MIGRATION = ROOT / "supabase/migrations/20261124131500_revoke_inherited_anon_privileges.sql"
-LEADERBOARD_MIGRATION = ROOT / "supabase/migrations/20261124132000_member_leaderboard_view.sql"
-LEADERBOARD_RANK_MIGRATION = ROOT / "supabase/migrations/20261124132500_add_member_leaderboard_rank.sql"
+MIGRATION = ROOT / "supabase/migrations/20261124094834_punchi_battle_initial_schema.sql"
+INDEX_MIGRATION = ROOT / "supabase/migrations/20261124094858_add_fk_owner_indexes.sql"
+HARDENING_MIGRATION = ROOT / "supabase/migrations/20261124115033_harden_write_paths_and_vote_totals.sql"
+COUNTER_MIGRATION = ROOT / "supabase/migrations/20261124115146_replace_vote_view_with_private_counter.sql"
+RATE_LIMIT_LOCK_MIGRATION = ROOT / "supabase/migrations/20261124120218_serialize_rate_limits.sql"
+THEME_WINDOW_MIGRATION = ROOT / "supabase/migrations/20261124120352_filter_themes_by_open_window.sql"
+CONTACT_MIGRATION = ROOT / "supabase/migrations/20261124122100_private_contact_details.sql"
+CONSENT_MIGRATION = ROOT / "supabase/migrations/20261124122546_record_privacy_consent.sql"
+MEMBER_CONSENT_MIGRATION = ROOT / "supabase/migrations/20261124123045_require_current_member_consent.sql"
+ANON_PRIVILEGES_MIGRATION = ROOT / "supabase/migrations/20261124123123_revoke_inherited_anon_privileges.sql"
+LEADERBOARD_MIGRATION = ROOT / "supabase/migrations/20261124123627_member_leaderboard_view.sql"
+LEADERBOARD_RANK_MIGRATION = ROOT / "supabase/migrations/20261124124219_add_member_leaderboard_rank.sql"
 TYPES = ROOT / "supabase/database.types.ts"
 SEED = ROOT / "supabase/seed.sql"
 
@@ -56,6 +56,28 @@ def require_fragments(source: str, fragments: tuple[str, ...], label: str, error
 
 def main() -> int:
     errors: list[str] = []
+    expected_migrations = (
+        "20261124094834_punchi_battle_initial_schema.sql",
+        "20261124094858_add_fk_owner_indexes.sql",
+        "20261124115033_harden_write_paths_and_vote_totals.sql",
+        "20261124115146_replace_vote_view_with_private_counter.sql",
+        "20261124120218_serialize_rate_limits.sql",
+        "20261124120352_filter_themes_by_open_window.sql",
+        "20261124122100_private_contact_details.sql",
+        "20261124122546_record_privacy_consent.sql",
+        "20261124123045_require_current_member_consent.sql",
+        "20261124123123_revoke_inherited_anon_privileges.sql",
+        "20261124123627_member_leaderboard_view.sql",
+        "20261124124219_add_member_leaderboard_rank.sql",
+    )
+    migration_files = sorted(path.name for path in (ROOT / "supabase" / "migrations").glob("*.sql"))
+    if migration_files != sorted(expected_migrations):
+        errors.append(
+            "historique local des migrations différent des 12 versions déjà appliquées dans Supabase"
+        )
+    migration_versions = [name.split("_", 1)[0] for name in migration_files]
+    if len(migration_versions) != len(set(migration_versions)):
+        errors.append("versions de migration en double : chaque migration doit avoir un identifiant unique")
     migration = read_required(MIGRATION, "migration SQL initiale", errors)
     index_migration = read_required(INDEX_MIGRATION, "migration d'index complémentaires", errors)
     hardening = read_required(HARDENING_MIGRATION, "migration de durcissement", errors)
