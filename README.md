@@ -9,7 +9,7 @@ Punchi Battle est une plateforme de battles de punchlines : un thème est ouvert
 - La base PostgreSQL utilise huit tables avec RLS ; l’audit du 8 décembre confirme l’absence de privilèges de table anonymes et une seule vue de classement `security_invoker`.
 - Les coordonnées principales restent dans Supabase Auth. Les coordonnées secondaires sont dans une table privée distincte.
 - Les visiteurs anonymes n’ont aucun privilège SQL de lecture ou d’écriture sur les huit tables.
-- Les six thèmes de départ restent inactifs, car le panneau de modération protégé n’est pas encore déployé.
+- Les six thèmes de départ restent inactifs jusqu’à ce qu’un administrateur vérifié ouvre le premier cycle.
 - L’ancienne maquette locale est conservée dans le code historique, mais elle est masquée dans le parcours membre : aucun faux score n’est présenté comme un résultat réel.
 
 ## Parcours de compte
@@ -34,20 +34,22 @@ Voir [PUNCHI_GROWTH_ENGINE.md](PUNCHI_GROWTH_ENGINE.md) pour le Season Passport,
 2. Activer l’authentification téléphonique et choisir un fournisseur SMS (Twilio, Vonage, MessageBird ou autre pris en charge). Aucun fournisseur ni abonnement SMS payant n’a été activé.
 3. Configurer CAPTCHA et les limites de l’OTP pour éviter les abus et les frais SMS.
 4. Compléter l’identité légale et les coordonnées du responsable dans la notice, puis faire vérifier les obligations de traitement et de transfert international applicables en République du Congo.
-5. Créer une interface de modération protégée avant d’ouvrir les thèmes et les publications au public.
+5. Faire vérifier l’identifiant Auth de l’administrateur et lui attribuer explicitement le rôle `admin` selon [la procédure de modération](supabase/MODERATION.md), puis valider les parcours avec deux comptes.
 
 Voir [Configuration Supabase](supabase/CONFIGURATION.md) et [Politique de confidentialité](politique-confidentialite.html).
 
 ## Architecture
 
-Le démarrage et les parcours d’accès sont couverts par un test Playwright mobile ; les migrations locales correspondent aux 12 versions déjà enregistrées dans le projet Supabase. Les contrôles navigateur ne remplacent pas les tests de bout en bout avec deux comptes réels.
+Le démarrage, les parcours d’accès et le refus d’accès anonyme à la console de modération sont couverts par un test Playwright mobile. Les seize migrations locales correspondent à l’historique Supabase du 8 décembre. Les contrôles navigateur ne remplacent pas les tests de bout en bout avec deux comptes réels.
 
 
 - `index.html` : shell membre, portail d’accès, menus Arène/Classement/Profil et notice de confidentialité.
 - `supabase.js` : client navigateur épinglé à `@supabase/supabase-js@2.119.2`, avec clé publishable uniquement.
-- `supabase/migrations/` : quatorze migrations SQL versionnées et appliquées au projet Supabase.
+- `supabase/migrations/` : seize migrations SQL versionnées et appliquées au projet Supabase.
 - `supabase/seed.sql` : six thèmes de départ désactivés.
 - `supabase/database.types.ts` : types TypeScript générés à partir du schéma live.
+- `moderation/` : console de modération distincte, fermée par rôle côté base.
+- `supabase/MODERATION.md` : procédure d’attribution du premier rôle administrateur et règles de contrôle.
 - `supabase/README.md` : architecture réelle, sécurité, privilèges et état.
 - `supabase/CONFIGURATION.md` : URL Auth, e-mail, SMS, CAPTCHA, modération et lancement.
 - `politique-confidentialite.html` : notice provisoire à compléter et valider.
@@ -90,3 +92,10 @@ Le dépôt possède maintenant un contrôle statique commun, exécuté à chaque
 ## Surveillance automatisée
 
 Le workflow vérifie le site public et la santé de Supabase Auth. Son contrôle Data API envoie uniquement la clé publishable dans l'en-tête `apikey`, puis vérifie qu'une requête anonyme sur les thèmes est rejetée par une erreur de privilège PostgreSQL (`42501` / `permission denied`). Ce contrôle confirme le refus d'accès anonyme ; il ne prétend pas valider la lecture d'un membre connecté ni mesurer la latence des requêtes authentifiées. La santé réelle du projet et les parcours des membres restent à vérifier dans Supabase et avec des comptes de test.
+
+
+## Console de modération
+
+La console privée est disponible à l'adresse [Espace de modération](https://kkamako69-source.github.io/punchi-battle/moderation/). Elle permet de créer et d'ouvrir les thèmes, de publier/masquer les punchlines et commentaires, et de traiter les signalements. Le lien dans l'espace membre n'apparaît qu'après vérification de `public.is_moderator()`; PostgreSQL applique les mêmes contrôles de son côté.
+
+**Aucun administrateur n'a été ajouté automatiquement.** La table privée des modérateurs est vide au dernier contrôle. Le propriétaire doit copier l'UUID exact de son compte dans Supabase Auth puis effectuer l'insertion documentée dans [MODERATION.md](supabase/MODERATION.md). Les six thèmes restent donc fermés jusqu'à cette activation explicite.
