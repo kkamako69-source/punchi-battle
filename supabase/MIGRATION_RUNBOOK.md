@@ -2,7 +2,7 @@
 
 ## État vérifié le 8 décembre 2026
 
-Le projet hébergé `ppuhpuuuxohokuzfctpq` contient 17 migrations. Les préfixes des 16 fichiers de `supabase/migrations/` correspondent maintenant exactement aux versions listées par `supabase_migrations.schema_migrations`.
+Le projet hébergé `ppuhpuuuxohokuzfctpq` contient 17 migrations. Les préfixes des 17 fichiers de `supabase/migrations/` correspondent maintenant exactement aux versions listées par `supabase_migrations.schema_migrations`.
 
 Cette correction a renommé les fichiers locaux pour rétablir la traçabilité. Elle n'a exécuté aucun SQL et n'a modifié aucune table, policy, donnée, clé ni configuration Auth.
 
