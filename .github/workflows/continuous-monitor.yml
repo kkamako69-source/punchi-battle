@@ -26,20 +26,47 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 --retry-delay 5 \
             "https://kkamako69-source.github.io/punchi-battle/politique-confidentialite.html" -o /dev/null
 
-      - name: Check Supabase Auth and Data API
+      - name: Check Supabase Auth and Data API permissions
         run: |
           SUPABASE_URL="$(sed -n 's/^const SUPABASE_URL = "\(.*\)";$/\1/p' supabase.js)"
           SUPABASE_KEY="$(sed -n 's/^const SUPABASE_PUBLISHABLE_KEY = "\(.*\)";$/\1/p' supabase.js)"
           test -n "$SUPABASE_URL"
           test -n "$SUPABASE_KEY"
+
+          # Supabase Auth health accepts the publishable key in the apikey header.
           curl --fail --silent --show-error --location --retry 3 --retry-delay 5 \
             "$SUPABASE_URL/auth/v1/health" \
             -H "apikey: $SUPABASE_KEY" -o /dev/null
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 5 \
+
+          # Do not send a publishable key as a Bearer token: it is not a JWT.
+          # Punchi intentionally denies anonymous table access, so an SQL
+          # permission-denied response is the expected result for this probe.
+          REST_STATUS="$(curl --silent --show-error --location --retry 3 --retry-delay 5 \
             "$SUPABASE_URL/rest/v1/themes?select=id&limit=0" \
             -H "apikey: $SUPABASE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_KEY" -o /dev/null
-          echo "Site, Supabase Auth et accès de lecture Data API : OK."
+            -o /tmp/supabase-rest-response.json -w "%{http_code}")"
+
+          case "$REST_STATUS" in
+            200)
+              echo "Data API table route reachable; anonymous read is currently allowed."
+              ;;
+            401|403)
+              if grep -Eqi '42501|permission denied' /tmp/supabase-rest-response.json; then
+                echo "Data API reachable; anonymous table access is correctly denied by database privileges."
+              else
+                echo "Unexpected Data API authentication failure (HTTP $REST_STATUS):"
+                cat /tmp/supabase-rest-response.json
+                exit 1
+              fi
+              ;;
+            *)
+              echo "Unexpected Data API response (HTTP $REST_STATUS):"
+              cat /tmp/supabase-rest-response.json
+              exit 1
+              ;;
+          esac
+
+          echo "Site and Supabase Auth/Data API checks completed successfully."
 
       - name: Open a GitHub issue when a check fails
         if: failure()
@@ -106,3 +133,4 @@ jobs:
                   with urlopen(req, timeout=20):
                       pass
                   print("Incident de surveillance fermé après rétablissement.")
+          PY
