@@ -2,7 +2,7 @@
 
 ## État vérifié le 8 décembre 2026
 
-Le projet hébergé `ppuhpuuuxohokuzfctpq` contient 14 migrations. Les préfixes des 12 fichiers de `supabase/migrations/` correspondent maintenant exactement aux versions listées par `supabase_migrations.schema_migrations`.
+Le projet hébergé `ppuhpuuuxohokuzfctpq` contient 16 migrations. Les préfixes des 16 fichiers de `supabase/migrations/` correspondent maintenant exactement aux versions listées par `supabase_migrations.schema_migrations`.
 
 Cette correction a renommé les fichiers locaux pour rétablir la traçabilité. Elle n'a exécuté aucun SQL et n'a modifié aucune table, policy, donnée, clé ni configuration Auth.
 
@@ -30,7 +30,7 @@ Avant tout déploiement d'une nouvelle migration, faire une sauvegarde vérifiab
 
 ## Contrôles automatiques du dépôt
 
-`python tools/check_supabase_schema.py` vérifie les contrats de sécurité SQL et la liste exacte des 12 versions suivies par Git. Le test est statique : il ne remplace pas un test pgTAP ni une comparaison réelle avec la base distante.
+`python tools/check_supabase_schema.py` vérifie les contrats de sécurité SQL et la liste exacte des 16 versions suivies par Git. Le test est statique : il ne remplace pas un test pgTAP ni une comparaison réelle avec la base distante.
 
 
 ## Durcissement des privilèges membres — 8 décembre 2026
@@ -46,3 +46,12 @@ Contrôle après déploiement :
 - aucun droit de lecture/écriture anonyme n'a été ajouté.
 
 Le second contrôle a été exécuté immédiatement après le premier déploiement afin de vérifier que les droits métier par colonne fonctionnaient encore ; l'état final a été confirmé par des requêtes SQL sur la base hébergée.
+
+
+## Rôles de modération et console
+
+Les migrations `20261208130942_secure_moderation_roles_and_workflows` et `20261208131040_optimize_moderator_policy_checks` ajoutent le contrôle des rôles, les files de validation et les traces d'audit. Le tableau des modérateurs est privé et ne peut pas être modifié par un membre depuis l'API.
+
+Le panneau public `/moderation/` n'affiche ses fonctions qu'après un appel à `public.is_moderator()`. Cette vérification d'interface n'est pas l'unique barrière : les mêmes restrictions sont appliquées par les policies RLS et les GRANT SQL. Le journal privé `private.moderation_audit` ne reçoit volontairement aucun droit ni policy de lecture pour les rôles client ; le conseil Supabase « RLS enabled no policy » sur cette table est attendu.
+
+**Premier administrateur :** aucun compte n'a été promu automatiquement. Le propriétaire doit relever l'UUID Auth depuis Authentication → Users et appliquer l'instruction contrôlée de `MODERATION.md`. Ne pas sélectionner arbitrairement le premier compte ou un utilisateur à partir de son adresse e-mail.
