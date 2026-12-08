@@ -8,17 +8,18 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 - API : https://ppuhpuuuxohokuzfctpq.supabase.co
 - État observé : `ACTIVE_HEALTHY`
 - PostgreSQL : 17.12
-- **12 migrations appliquées**
+- **14 migrations appliquées**, avec les préfixes de version désormais alignés entre le dépôt et l’historique Supabase
+- **22 policies RLS** vérifiées sur les tables métier, et les huit tables sont encore vides au dernier contrôle
 - **8 tables**, RLS sur chacune, **22 policies**
 - 6 thèmes de départ, tous inactifs
-- Aucun compte, aucune participation, aucun vote, aucun commentaire et aucune coordonnée secondaire réelle n’ont encore été enregistrés.
+- Les huit tables métier exposées (`profiles`, `themes`, `entries`, `votes`, `comments`, `reports`, `profile_contacts`, `account_consents`) sont actuellement vides ; une identité Auth peut exister séparément sans profil métier.
 
 ## Parcours membre et consentement
 
 - Supabase Auth conserve l’identifiant principal : e-mail ou numéro téléphone vérifié selon le mode choisi. Aucun mot de passe n’est stocké dans les tables publiques.
 - L’inscription e-mail demande une confirmation. La connexion par téléphone utilise un OTP SMS et un numéro E.164 ; le fournisseur SMS reste à configurer.
 - La politique `PB-PRIVACY-2026-11-V1` doit être acceptée. L’acceptation est inscrite dans `account_consents` et enregistrée pour le compte connecté.
-- Les policies RLS vérifient l’existence du consentement courant avant de lire ou d’écrire les données membre. Les visiteurs anonymes n’ont aucun privilège de table sur les huit tables.
+- Les policies RLS vérifient l’existence du consentement courant avant de lire ou d’écrire les données membre. Les visiteurs anonymes n’ont aucun privilège de table sur les huit tables. Les membres n’ont que SELECT au niveau table, DELETE pour leurs retraits autorisés, et des droits INSERT/UPDATE ciblés par colonne ; TRUNCATE, TRIGGER, REFERENCES et MAINTAIN sont révoqués.
 - Les anciens comptes qui se connectent après un changement de politique voient un formulaire de renouvellement du consentement.
 - La récupération du mot de passe e-mail utilise le flux Auth de Supabase ; la redirection et les modèles d’e-mail doivent être configurés.
 - Le pseudo, le nom d’affichage et la biographie peuvent être modifiés dans le menu Profil. La connexion des anciens comptes ne bloque pas les mots de passe historiques de moins de 12 caractères.
@@ -41,7 +42,7 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 - Les dates de création sont produites par PostgreSQL.
 - Les thèmes ne sont lisibles que lorsque `is_active`, `opens_at` et `closes_at` autorisent l’accès.
 
-Les vérifications SQL du 8 décembre 2026 confirment que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables et que les 22 policies sont présentes. Le projet est `ACTIVE_HEALTHY`, mais les huit tables sont encore vides. **Avertissement sécurité :** la protection Supabase contre les mots de passe compromis est désactivée ; il faut l'activer dans les réglages Auth avant l'ouverture publique. Six index sont signalés comme non encore utilisés. Comme la base est vide, ne pas les supprimer sans mesurer les requêtes réelles après lancement.
+Le projet est `ACTIVE_HEALTHY`. Les vérifications SQL du 8 décembre confirment que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables. Les membres ne peuvent plus utiliser TRUNCATE, TRIGGER, REFERENCES ou MAINTAIN ; les droits d’écriture sont limités aux colonnes nécessaires. L’audit du 8 décembre confirme RLS sur les huit tables, aucune permission SELECT/INSERT anonyme, une vue de classement `security_invoker`, et un seul helper `SECURITY DEFINER` dans le schéma non exposé `private`, avec `search_path` vide et EXECUTE révoqué pour les rôles clients. Une alerte Auth reste active : la protection des mots de passe compromis n’est pas activée. Six index sont signalés comme inutilisés ; la base étant vide, ils ne sont pas supprimés sans mesures de trafic.
 
 ## SMS Congo et international
 
@@ -77,21 +78,37 @@ Le notebook SQL [Punchi Battle — audit continu](https://supabase.com/dashboard
 
 ## Fichiers et migrations
 
-- `migrations/202611210001_punchi_battle_schema.sql` — schéma initial et RLS.
-- `migrations/20261124095000_add_fk_owner_indexes.sql` — index de clés étrangères.
-- `migrations/20261124121800_harden_write_paths_and_vote_totals.sql` — droits d’insertion limités et limites anti-spam.
-- `migrations/20261124122000_replace_vote_view_with_private_counter.sql` — compteur de votes privé.
-- `migrations/20261124123000_serialize_rate_limits.sql` — verrou transactionnel des limites.
-- `migrations/20261124123500_filter_themes_by_open_window.sql` — visibilité des thèmes selon leurs fenêtres.
-- `migrations/20261124122000_private_contact_details.sql` — coordonnées secondaires privées.
-- `migrations/20261124130000_record_privacy_consent.sql` — registre append-only des consentements.
-- `migrations/20261124131000_require_current_member_consent.sql` — consentement obligatoire dans les policies.
-- `migrations/20261124131500_revoke_inherited_anon_privileges.sql` — suppression des privilèges anonymes hérités.
-- `migrations/20261124132000_member_leaderboard_view.sql` — vue de classement `SECURITY INVOKER` respectant RLS.
-- `migrations/20261124132500_add_member_leaderboard_rank.sql` — rang global réel, même au-delà du Top 50.
+- `migrations/20261124094834_punchi_battle_initial_schema.sql` — schéma initial et RLS.
+- `migrations/20261124094858_add_fk_owner_indexes.sql` — index de clés étrangères.
+- `migrations/20261124115033_harden_write_paths_and_vote_totals.sql` — droits d’insertion limités et limites anti-spam.
+- `migrations/20261124115146_replace_vote_view_with_private_counter.sql` — compteur de votes privé.
+- `migrations/20261124120218_serialize_rate_limits.sql` — verrou transactionnel des limites.
+- `migrations/20261124120352_filter_themes_by_open_window.sql` — visibilité des thèmes selon leurs fenêtres.
+- `migrations/20261124122100_private_contact_details.sql` — coordonnées secondaires privées.
+- `migrations/20261124122546_record_privacy_consent.sql` — registre append-only des consentements.
+- `migrations/20261124123045_require_current_member_consent.sql` — consentement obligatoire dans les policies.
+- `migrations/20261124123123_revoke_inherited_anon_privileges.sql` — suppression des privilèges anonymes hérités.
+- `migrations/20261124123627_member_leaderboard_view.sql` — vue de classement `SECURITY INVOKER` respectant RLS.
+- `migrations/20261124124219_add_member_leaderboard_rank.sql` — rang global réel, même au-delà du Top 50.
+- `migrations/20261208130018_restrict_authenticated_table_privileges.sql` — retrait des privilèges administratifs de table inutiles.
+- `migrations/20261208130050_restore_member_column_write_privileges.sql` — réattribution des seuls champs modifiables par les membres.
 - `seed.sql` — six thèmes inactifs.
 - `../supabase.js` — client navigateur épinglé à `@supabase/supabase-js@2.119.2`.
 - `database.types.ts` — types TypeScript générés depuis le schéma live.
 - `database.types.ts` — types TypeScript générés du schéma live (à régénérer après chaque migration).
 - `CONFIGURATION.md` — réglages Auth/SMTP/SMS.
 - `../politique-confidentialite.html` — notice provisoire à compléter.
+
+
+## Historique des migrations — règle de déploiement
+
+Les 14 fichiers SQL de `migrations/` utilisent les identifiants de version exactement présents dans `supabase_migrations.schema_migrations` sur le projet hébergé. Les fichiers ont été renommés pour corriger une dérive de préfixes ; **leur SQL n’a pas été rejoué ni modifié**.
+
+Avant tout `supabase db push`, `migration repair` ou déploiement de schéma :
+
+1. vérifier `supabase migration list` contre les versions distantes ;
+2. faire tourner les tests sur un projet de développement isolé ;
+3. contrôler le diff SQL et les advisors ;
+4. n’appliquer que les nouvelles migrations dont le préfixe n’existe pas déjà dans l’historique distant.
+
+Ne jamais utiliser `migration repair` pour masquer un écart sans avoir comparé le SQL réellement appliqué.
