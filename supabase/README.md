@@ -1,6 +1,6 @@
 # Punchi Battle — backend Supabase
 
-## État réel au 24 novembre 2026
+## État réel vérifié au 8 décembre 2026
 
 Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-west-3` (Paris). Le devis initial de création était de **0 USD/mois** ; les SMS, SMTP tiers, dépassements, services et plans additionnels peuvent coûter de l’argent.
 
@@ -41,7 +41,7 @@ Le projet Supabase `punchi-battle` se trouve dans `Specimens Org`, région `eu-w
 - Les dates de création sont produites par PostgreSQL.
 - Les thèmes ne sont lisibles que lorsque `is_active`, `opens_at` et `closes_at` autorisent l’accès.
 
-Les vérifications SQL confirment actuellement que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables. Les conseillers Supabase ne remontent aucune alerte de sécurité ou de santé. Les alertes performance restantes concernent des index non encore utilisés sur une base vide.
+Les vérifications SQL du 8 décembre 2026 confirment que `anon` ne peut effectuer aucune opération SELECT/INSERT/UPDATE/DELETE sur les huit tables et que les 22 policies sont présentes. Le projet est `ACTIVE_HEALTHY`, mais les huit tables sont encore vides. **Avertissement sécurité :** la protection Supabase contre les mots de passe compromis est désactivée ; il faut l'activer dans les réglages Auth avant l'ouverture publique. Six index sont signalés comme non encore utilisés. Comme la base est vide, ne pas les supprimer sans mesurer les requêtes réelles après lancement.
 
 ## SMS Congo et international
 
