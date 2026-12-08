@@ -45,7 +45,7 @@ Le démarrage et les parcours d’accès sont couverts par un test Playwright mo
 
 - `index.html` : shell membre, portail d’accès, menus Arène/Classement/Profil et notice de confidentialité.
 - `supabase.js` : client navigateur épinglé à `@supabase/supabase-js@2.119.2`, avec clé publishable uniquement.
-- `supabase/migrations/` : douze migrations SQL versionnées et appliquées au projet Supabase.
+- `supabase/migrations/` : quatorze migrations SQL versionnées et appliquées au projet Supabase.
 - `supabase/seed.sql` : six thèmes de départ désactivés.
 - `supabase/database.types.ts` : types TypeScript générés à partir du schéma live.
 - `supabase/README.md` : architecture réelle, sécurité, privilèges et état.
