@@ -82,3 +82,6 @@ GitHub Actions lance les contrôles HTML, JavaScript, module Supabase, schéma e
 ## Programme de revue qualité
 
 Le dépôt possède maintenant un contrôle statique commun, exécuté à chaque pull request, sur les commits de `main` et chaque semaine. Lance `python tools/review_errors.py --json quality-report.json` pour produire un rapport. Voir [QUALITY_REVIEW.md](QUALITY_REVIEW.md) pour les contrôles et leurs limites.
+## Surveillance automatisée
+
+Le workflow vérifie le site public et la santé de Supabase Auth. Son contrôle Data API envoie uniquement la clé publishable dans l'en-tête `apikey`, puis vérifie qu'une requête anonyme sur les thèmes est rejetée par une erreur de privilège PostgreSQL (`42501` / `permission denied`). Ce contrôle confirme le refus d'accès anonyme ; il ne prétend pas valider la lecture d'un membre connecté ni mesurer la latence des requêtes authentifiées. La santé réelle du projet et les parcours des membres restent à vérifier dans Supabase et avec des comptes de test.
