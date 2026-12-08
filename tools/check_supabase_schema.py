@@ -321,6 +321,9 @@ def main() -> int:
         "account_consents:",
         "member_leaderboard:",
         "rank_number:",
+        "moderators:",
+        "moderation_audit:",
+        "is_moderator:",
     ), "types TypeScript synchronisés", errors)
 
     require_fragments(leaderboard_rank, (
@@ -341,7 +344,7 @@ def main() -> int:
         return 1
 
     print(
-        "OK : 8 tables, 22 policies attendues, RLS, consentement versionné, "
+        "OK : 8 tables publiques, schéma privé, rôles de modération, RLS, consentement versionné, "
         "coordonnées privées, absence d'accès anonyme, privilèges limités, "
         "anti-spam, compteur de votes privé, classement et rang membre vérifiés."
     )
