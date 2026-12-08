@@ -20,6 +20,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 const $ = (id) => document.getElementById(id);
 const authForms = $("pb-cloud-auth");
 const accountPanel = $("pb-cloud-account");
+const moderationLink = $("pb-cloud-moderation-link");
 const loginForm = $("pb-cloud-login");
 const signupForm = $("pb-cloud-signup");
 const authTabs = $("pb-cloud-auth-tabs");
@@ -154,6 +155,21 @@ async function ensureProfile(user) {
 function normalizeE164(value) {
   const compact = String(value || "").replace(/[\s().-]/g, "");
   return /^\+[1-9][0-9]{7,14}$/.test(compact) ? compact : "";
+}
+
+async function syncModeratorAccessLink() {
+  if (!moderationLink) return;
+  moderationLink.hidden = true;
+  if (!currentUser || !privacyAccepted || !profileReady || passwordRecoveryPending) return;
+
+  try {
+    const { data, error } = await supabase.rpc("is_moderator");
+    if (error) throw error;
+    moderationLink.hidden = data !== true;
+  } catch (error) {
+    // A transient permissions/network error must never reveal the privileged route.
+    console.warn("Punchi Battle moderator access check failed:", error);
+  }
 }
 
 function renderProtectedNavigation() {
@@ -511,7 +527,9 @@ async function syncSession(session) {
     if (accountConsentForm) accountConsentForm.reset();
   }
 
+  if (moderationLink) moderationLink.hidden = true;
   await loadCloudData();
+  await syncModeratorAccessLink();
   if (profileReady) showMemberView(activeMemberView || "arena");
 }
 
