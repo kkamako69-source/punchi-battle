@@ -4,7 +4,10 @@
     "index.html",
     "supabase.js",
     "supabase/CONFIGURATION.md",
-    "supabase/templates/confirmation.html"
+    "supabase/templates/confirmation.html",
+    "moderation/index.html",
+    "moderation/moderation.js",
+    "supabase/MODERATION.md"
   ],
   "canonical_url": "https://kkamako69-source.github.io/punchi-battle/",
   "external_setup_required": [
