@@ -2,14 +2,14 @@
 
 Punchi Battle est une plateforme de battles de punchlines : un thème est ouvert, les MC proposent leurs textes, une modération valide les participations, puis les membres votent.
 
-## État au 24 novembre 2026
+## État vérifié au 8 décembre 2026
 
-- Le site possède un portail d’inscription/connexion par e-mail ou téléphone.
+- Le portail propose l’inscription/connexion par e-mail et un parcours téléphone préparé ; le SMS reste indisponible tant qu’un fournisseur et ses protections ne sont pas configurés.
 - Les menus **Arène**, **Classement** et **Mon profil** sont trois écrans distincts ; ils restent verrouillés tant que le compte n’est pas authentifié et que la version courante de la politique n’a pas été acceptée.
-- La base PostgreSQL utilise huit tables, RLS sur chacune et 22 politiques.
+- La base PostgreSQL utilise huit tables avec RLS ; l’audit du 8 décembre confirme l’absence de privilèges de table anonymes et une seule vue de classement `security_invoker`.
 - Les coordonnées principales restent dans Supabase Auth. Les coordonnées secondaires sont dans une table privée distincte.
 - Les visiteurs anonymes n’ont aucun privilège SQL de lecture ou d’écriture sur les huit tables.
-- Les six thèmes sont volontairement fermés jusqu’à ce que la modération soit prête.
+- Les six thèmes de départ restent inactifs, car le panneau de modération protégé n’est pas encore déployé.
 - L’ancienne maquette locale est conservée dans le code historique, mais elle est masquée dans le parcours membre : aucun faux score n’est présenté comme un résultat réel.
 
 ## Parcours de compte
@@ -39,6 +39,9 @@ Voir [PUNCHI_GROWTH_ENGINE.md](PUNCHI_GROWTH_ENGINE.md) pour le Season Passport,
 Voir [Configuration Supabase](supabase/CONFIGURATION.md) et [Politique de confidentialité](politique-confidentialite.html).
 
 ## Architecture
+
+Le démarrage et les parcours d’accès sont couverts par un test Playwright mobile ; les migrations locales correspondent aux 12 versions déjà enregistrées dans le projet Supabase. Les contrôles navigateur ne remplacent pas les tests de bout en bout avec deux comptes réels.
+
 
 - `index.html` : shell membre, portail d’accès, menus Arène/Classement/Profil et notice de confidentialité.
 - `supabase.js` : client navigateur épinglé à `@supabase/supabase-js@2.119.2`, avec clé publishable uniquement.
