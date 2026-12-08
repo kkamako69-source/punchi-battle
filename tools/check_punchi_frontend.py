@@ -11,6 +11,8 @@ from html.parser import HTMLParser
 ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / "index.html"
 CLIENT = ROOT / "supabase.js"
+MODERATION_HTML = ROOT / "moderation" / "index.html"
+MODERATION_CLIENT = ROOT / "moderation" / "moderation.js"
 
 
 def fail(message: str) -> None:
@@ -53,6 +55,13 @@ class FormNestingChecker(HTMLParser):
             self.errors.append("balise div non fermée")
 
 
+def read_moderation_file(path: Path, label: str, errors: list[str]) -> str:
+    if not path.is_file():
+        errors.append(f"{label} manquant")
+        return ""
+    return path.read_text(encoding="utf-8")
+
+
 def main() -> int:
     errors: list[str] = []
     if not HTML.is_file() or not CLIENT.is_file():
@@ -61,6 +70,8 @@ def main() -> int:
 
     html = HTML.read_text(encoding="utf-8")
     client = CLIENT.read_text(encoding="utf-8")
+    moderation_html = read_moderation_file(MODERATION_HTML, "page de modération", errors)
+    moderation_client = read_moderation_file(MODERATION_CLIENT, "client de modération", errors)
     all_html_ids = re.findall(r'\bid=["\']([^"\']+)["\']', html)
     html_ids = set(all_html_ids)
     duplicate_ids = sorted(key for key, count in Counter(all_html_ids).items() if count > 1)
@@ -185,6 +196,42 @@ def main() -> int:
         errors.append("classement et rang individuel non reliés à PostgreSQL")
     if "recordPrivacyConsent(user)" not in client or "account_consents" not in client:
         errors.append("enregistrement du consentement versionné manquant")
+
+    if 'id="pb-cloud-moderation-link"' not in html or 'href="moderation/"' not in html:
+        errors.append("point d'entrée vers l'espace de modération manquant")
+    if 'const moderationLink = $("pb-cloud-moderation-link")' not in client:
+        errors.append("référence DOM du lien de modération manquante")
+    if 'supabase.rpc("is_moderator")' not in client or "syncModeratorAccessLink" not in client:
+        errors.append("contrôle du rôle de modération côté serveur manquant")
+
+    if '<title>Modération · Punchi Battle</title>' not in moderation_html:
+        errors.append("titre de la page de modération manquant")
+    for required in (
+        'id="access-denied"',
+        'id="moderation-app"',
+        'id="theme-form"',
+        'id="theme-list"',
+        'id="entry-queue"',
+        'id="comment-queue"',
+        'id="report-queue"',
+        'id="sign-out"',
+    ):
+        if required not in moderation_html:
+            errors.append(f"interface de modération incomplète : {required}")
+    for required in (
+        'supabase.rpc("is_moderator")',
+        '.from("themes")',
+        '.from("entries")',
+        '.from("comments")',
+        '.from("reports")',
+        'async function requireModerator',
+        'function el(tag, className, text)',
+        'node.textContent = String(text)',
+    ):
+        if required not in moderation_client:
+            errors.append(f"client de modération incomplet ou non échappé : {required}")
+    if "innerHTML" in moderation_client:
+        errors.append("le client de modération ne doit pas injecter de contenu avec innerHTML")
 
     form_checker = FormNestingChecker()
     form_checker.feed(html)
