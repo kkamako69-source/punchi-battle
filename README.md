@@ -4,12 +4,12 @@ Punchi Battle est une plateforme de battles de punchlines : un thème est ouvert
 
 ## État vérifié au 8 décembre 2026
 
-- Le site possède un portail d’inscription/connexion par e-mail ou téléphone.
+- Le portail propose l’inscription/connexion par e-mail et un parcours téléphone préparé ; le SMS reste indisponible tant qu’un fournisseur et ses protections ne sont pas configurés.
 - Les menus **Arène**, **Classement** et **Mon profil** sont trois écrans distincts ; ils restent verrouillés tant que le compte n’est pas authentifié et que la version courante de la politique n’a pas été acceptée.
-- La base PostgreSQL utilise huit tables, RLS sur chacune et 22 politiques ; l'audit SQL du 8 décembre confirme que le rôle `anon` ne détient aucun privilège SELECT/INSERT/UPDATE/DELETE sur ces huit tables.
+- La base PostgreSQL utilise huit tables avec RLS ; l’audit du 8 décembre confirme l’absence de privilèges de table anonymes et une seule vue de classement `security_invoker`.
 - Les coordonnées principales restent dans Supabase Auth. Les coordonnées secondaires sont dans une table privée distincte.
-- Les visiteurs anonymes n’ont aucun privilège SQL de lecture ou d’écriture sur les huit tables. Les huit tables sont encore vides au dernier contrôle ; le système est préparé, mais aucune activité réelle de membre n'a encore été observée.
-- Les six thèmes sont volontairement fermés jusqu’à ce que la modération soit prête. L'audit Supabase signale aussi que la protection contre les mots de passe compromis est désactivée ; elle doit être activée avant l'ouverture publique.
+- Les visiteurs anonymes n’ont aucun privilège SQL de lecture ou d’écriture sur les huit tables.
+- Les six thèmes de départ restent inactifs, car le panneau de modération protégé n’est pas encore déployé.
 - L’ancienne maquette locale est conservée dans le code historique, mais elle est masquée dans le parcours membre : aucun faux score n’est présenté comme un résultat réel.
 
 ## Parcours de compte
@@ -40,9 +40,12 @@ Voir [Configuration Supabase](supabase/CONFIGURATION.md) et [Politique de confid
 
 ## Architecture
 
+Le démarrage et les parcours d’accès sont couverts par un test Playwright mobile ; les migrations locales correspondent aux 12 versions déjà enregistrées dans le projet Supabase. Les contrôles navigateur ne remplacent pas les tests de bout en bout avec deux comptes réels.
+
+
 - `index.html` : shell membre, portail d’accès, menus Arène/Classement/Profil et notice de confidentialité.
 - `supabase.js` : client navigateur épinglé à `@supabase/supabase-js@2.119.2`, avec clé publishable uniquement.
-- `supabase/migrations/` : douze migrations SQL versionnées et appliquées au projet Supabase.
+- `supabase/migrations/` : quatorze migrations SQL versionnées et appliquées au projet Supabase.
 - `supabase/seed.sql` : six thèmes de départ désactivés.
 - `supabase/database.types.ts` : types TypeScript générés à partir du schéma live.
 - `supabase/README.md` : architecture réelle, sécurité, privilèges et état.
@@ -82,6 +85,8 @@ GitHub Actions lance les contrôles HTML, JavaScript, module Supabase, schéma e
 ## Programme de revue qualité
 
 Le dépôt possède maintenant un contrôle statique commun, exécuté à chaque pull request, sur les commits de `main` et chaque semaine. Lance `python tools/review_errors.py --json quality-report.json` pour produire un rapport. Voir [QUALITY_REVIEW.md](QUALITY_REVIEW.md) pour les contrôles et leurs limites.
+
+
 ## Surveillance automatisée
 
 Le workflow vérifie le site public et la santé de Supabase Auth. Son contrôle Data API envoie uniquement la clé publishable dans l'en-tête `apikey`, puis vérifie qu'une requête anonyme sur les thèmes est rejetée par une erreur de privilège PostgreSQL (`42501` / `permission denied`). Ce contrôle confirme le refus d'accès anonyme ; il ne prétend pas valider la lecture d'un membre connecté ni mesurer la latence des requêtes authentifiées. La santé réelle du projet et les parcours des membres restent à vérifier dans Supabase et avec des comptes de test.
