@@ -2,7 +2,7 @@
 
 ## État vérifié le 8 décembre 2026
 
-Le projet hébergé `ppuhpuuuxohokuzfctpq` contient 16 migrations. Les préfixes des 16 fichiers de `supabase/migrations/` correspondent maintenant exactement aux versions listées par `supabase_migrations.schema_migrations`.
+Le projet hébergé `ppuhpuuuxohokuzfctpq` contient 17 migrations. Les préfixes des 16 fichiers de `supabase/migrations/` correspondent maintenant exactement aux versions listées par `supabase_migrations.schema_migrations`.
 
 Cette correction a renommé les fichiers locaux pour rétablir la traçabilité. Elle n'a exécuté aucun SQL et n'a modifié aucune table, policy, donnée, clé ni configuration Auth.
 
@@ -30,7 +30,7 @@ Avant tout déploiement d'une nouvelle migration, faire une sauvegarde vérifiab
 
 ## Contrôles automatiques du dépôt
 
-`python tools/check_supabase_schema.py` vérifie les contrats de sécurité SQL et la liste exacte des 16 versions suivies par Git. Le test est statique : il ne remplace pas un test pgTAP ni une comparaison réelle avec la base distante.
+`python tools/check_supabase_schema.py` vérifie les contrats de sécurité SQL et la liste exacte des 17 versions suivies par Git. Le test est statique : il ne remplace pas un test pgTAP ni une comparaison réelle avec la base distante.
 
 
 ## Durcissement des privilèges membres — 8 décembre 2026
@@ -55,3 +55,8 @@ Les migrations `20261208130942_secure_moderation_roles_and_workflows` et `202612
 Le panneau public `/moderation/` n'affiche ses fonctions qu'après un appel à `public.is_moderator()`. Cette vérification d'interface n'est pas l'unique barrière : les mêmes restrictions sont appliquées par les policies RLS et les GRANT SQL. Le journal privé `private.moderation_audit` ne reçoit volontairement aucun droit ni policy de lecture pour les rôles client ; le conseil Supabase « RLS enabled no policy » sur cette table est attendu.
 
 **Premier administrateur :** aucun compte n'a été promu automatiquement. Le propriétaire doit relever l'UUID Auth depuis Authentication → Users et appliquer l'instruction contrôlée de `MODERATION.md`. Ne pas sélectionner arbitrairement le premier compte ou un utilisateur à partir de son adresse e-mail.
+
+
+## Protection du texte des participations
+
+La migration `20261208131518_protect_moderated_entry_content` ajoute un trigger SECURITY INVOKER avec `search_path` vide. Un auteur ne peut modifier son texte et son thème que tant que sa participation lui appartient et reste pending. Un modérateur peut changer le statut, mais ne peut pas réécrire le contenu d'un autre membre. Le contrôle statique exige la présence de ce trigger.
