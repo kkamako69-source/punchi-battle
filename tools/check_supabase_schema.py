@@ -20,6 +20,7 @@ LEADERBOARD_MIGRATION = ROOT / "supabase/migrations/20261124123627_member_leader
 LEADERBOARD_RANK_MIGRATION = ROOT / "supabase/migrations/20261124124219_add_member_leaderboard_rank.sql"
 MODERATION_MIGRATION = ROOT / "supabase/migrations/20261208130942_secure_moderation_roles_and_workflows.sql"
 MODERATION_POLICY_MIGRATION = ROOT / "supabase/migrations/20261208131040_optimize_moderator_policy_checks.sql"
+CONTENT_GUARD_MIGRATION = ROOT / "supabase/migrations/20261208131518_protect_moderated_entry_content.sql"
 TYPES = ROOT / "supabase/database.types.ts"
 SEED = ROOT / "supabase/seed.sql"
 
@@ -75,11 +76,12 @@ def main() -> int:
         "20261208130050_restore_member_column_write_privileges.sql",
         "20261208130942_secure_moderation_roles_and_workflows.sql",
         "20261208131040_optimize_moderator_policy_checks.sql",
+        "20261208131518_protect_moderated_entry_content.sql",
     )
     migration_files = sorted(path.name for path in (ROOT / "supabase" / "migrations").glob("*.sql"))
     if migration_files != sorted(expected_migrations):
         errors.append(
-            "historique local des migrations différent des 16 versions déjà appliquées dans Supabase"
+            "historique local des migrations différent des 17 versions déjà appliquées dans Supabase"
         )
     migration_versions = [name.split("_", 1)[0] for name in migration_files]
     if len(migration_versions) != len(set(migration_versions)):
@@ -108,6 +110,7 @@ def main() -> int:
     )
     moderation = read_required(MODERATION_MIGRATION, "migration de modération sécurisée", errors)
     moderation_policy = read_required(MODERATION_POLICY_MIGRATION, "migration d'optimisation des policies de modération", errors)
+    content_guard = read_required(CONTENT_GUARD_MIGRATION, "protection du contenu des participations modérées", errors)
     generated_types = read_required(TYPES, "types TypeScript générés", errors)
     seed = read_required(SEED, "catalogue seed SQL", errors)
 
@@ -280,6 +283,17 @@ def main() -> int:
         "create trigger comments_moderation_audit",
         "create trigger reports_moderation_audit",
     ), "rôles et journal de modération", errors)
+
+    require_fragments(content_guard, (
+        "create or replace function private.protect_entry_content_updates()",
+        "security invoker",
+        "set search_path = ''",
+        "auth.uid()",
+        "old.status = 'pending'",
+        "revoke all on function private.protect_entry_content_updates() from public, anon, authenticated",
+        "create trigger entries_protect_content_updates",
+        "before update of body, theme_id on public.entries",
+    ), "protection du texte contre les modifications de modération", errors)
 
     require_fragments(moderation_policy, (
         "create policy themes_read_active",
