@@ -130,3 +130,44 @@ Ce bloc remplace les instantanés historiques plus haut pour l'état courant du 
 ### Limite de cet audit
 
 L'audit a vérifié le statut du projet, la structure, les migrations, les politiques RLS et les advisories. Il **n'a pas** exécuté de parcours d'inscription utilisateur de bout en bout et n'a créé ni modifié aucune donnée. Les 22 politiques sont recensées, mais leur couverture fonctionnelle doit être testée avec des identités de test avant l'ouverture publique.
+
+## Audit opérationnel en direct — 11 décembre 2026
+
+Cet instantané remplace les statuts plus anciens lorsqu'ils décrivent l'état courant. Contrôle effectué sur le projet Supabase connecté, sans création ni modification de données.
+
+- Projet : `punchi-battle`, région `eu-west-3` (Paris), statut `ACTIVE_HEALTHY`, PostgreSQL `17.12.0.000`.
+- Les 10 tables observées dans les schémas `public` et `private` ont RLS activée.
+- `public.themes` contient 6 thèmes ; **0 thème actif**.
+- `profiles`, `entries`, `votes`, `comments` et `private.moderators` contiennent chacun **0 ligne**.
+- Aucun membre n'a donc encore participé au vote ou à la modération dans cette base.
+- Le contrôle Supabase signale toujours **Leaked Password Protection Disabled** : la vérification des mots de passe compromis n'est pas activée.
+- Le contrôle signale aussi RLS activée sans policy pour `private.moderation_audit`. Cette absence de policy maintient l'accès client fermé ; ne pas ajouter une policy publique pour faire disparaître l'avertissement.
+- Huit index sont signalés comme non utilisés. La base étant encore vide, ne pas les supprimer sur la seule base de cette observation.
+
+### Conditions de lancement à lever
+
+1. Désigner le premier administrateur à partir de l'UUID Auth vérifié du propriétaire. Ne jamais utiliser un nom d'utilisateur, un e-mail non vérifié ou une valeur supposée pour attribuer ce rôle.
+2. Activer Leaked Password Protection dans les paramètres Auth Supabase et vérifier les réglages de confirmation e-mail.
+3. Configurer SMTP, CAPTCHA et limites de débit avant une ouverture publique. Le fournisseur SMS n'est pas activé ; ne pas promettre une connexion téléphonique fonctionnelle avant sa configuration et son coût réel.
+4. Garder les six thèmes inactifs jusqu'à ce qu'un modérateur soit opérationnel et que la procédure de signalement soit testée.
+5. Exécuter les parcours de bout en bout avec deux comptes de test et un visiteur anonyme : inscription, confirmation, consentement, séparation des profils, soumission, vote unique, retrait, commentaire, signalement et décision de modération.
+6. Tester la suppression/export des données personnelles, les sauvegardes et la restauration avant d'accueillir des données réelles.
+
+### Pistes d'innovation produit — prochaine phase
+
+- **Saisons de battles** : thèmes organisés en saisons avec dates d'ouverture/fermeture, statut visible et historique des gagnants.
+- **Carte de punchline partageable** : visuel généré côté client à partir du texte public, du pseudo et du thème, sans exposer e-mail, téléphone ou identifiants internes.
+- **Profil créateur à visibilité choisie** : pseudo et biographie publics ; coordonnées privées séparées, facultatives et accessibles uniquement à leur propriétaire.
+- **Vote transparent et anti-abus** : règle de vote unique appliquée en base, fermeture horodatée et journalisation des actions de modération. Ne pas afficher un classement présenté comme définitif tant que les votes ne sont pas validés.
+- **Défis bilingues** : thèmes français/lingala avec traductions relues par des locuteurs ; conserver le texte original de l'artiste et ne pas générer de fausses traductions.
+- **Accessibilité légère** : navigation clavier, libellés explicites, contrastes contrôlés, réduction des animations et affichage correct sur téléphone à faible débit.
+
+Ces pistes sont un backlog, pas des fonctions déjà disponibles. Leur réalisation doit passer par des migrations testées, les politiques RLS correspondantes, des tests multi-comptes et une revue de sécurité avant activation.
+
+### Références de contrôle
+
+- Tableau des advisories live : Leaked Password Protection désactivée ; politique absente sur le journal privé de modération ; index non utilisés.
+- Schéma live : 10 tables observées, toutes avec RLS activée.
+- Données live : six thèmes inactifs et aucune donnée utilisateur dans les tables vérifiées.
+
+Aucun réglage Auth, rôle administrateur, thème, vote ou donnée de production n'a été modifié lors de cet audit.
