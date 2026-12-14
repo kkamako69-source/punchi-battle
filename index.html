@@ -1256,6 +1256,7 @@
     <div role="note" aria-label="Bienvenue" class="pb-welcome-banner">Bienvenue sur Punchi Battle. Crée ton compte ou connecte-toi pour accéder à l’arène, participer aux battles et consulter le classement.</div>
 
 
+    <main id="pb-main" class="pb-public-main" aria-label="Espace Punchi Battle">
     <section class="pb-cloud-section" id="pb-cloud" aria-labelledby="pb-cloud-title">
       <div class="pb-app-brandbar"><div class="pb-app-brand"><img src="assets/favicon.svg" alt="" width="42" height="42"><div><strong>PUNCHI BATTLE</strong><span>L’ARÈNE DES MOTS</span></div></div><span class="pb-app-brand-status"><i aria-hidden="true"></i> Plateforme communautaire</span></div>
       <div class="pb-cloud-heading">
@@ -1265,6 +1266,17 @@
         </div>
         <p class="pb-cloud-status" id="pb-cloud-status" role="status" aria-live="polite">Connexion sécurisée à la base de données…</p>
       </div>
+
+      <section class="pb-public-intro" aria-labelledby="pb-public-intro-title">
+        <p class="pb-public-kicker">UNE ARÈNE. DES VOIX. AUCUN TEXTE PRÉFABRIQUÉ.</p>
+        <h2 id="pb-public-intro-title">Les mots font <span>la différence.</span></h2>
+        <p class="pb-public-lead">Un thème commun. Ta punchline originale. Après validation par la modération, ta création rejoint l’arène et peut recevoir les votes de la communauté.</p>
+        <ol class="pb-public-steps" aria-label="Comment participer">
+          <li><span>01</span><strong>Découvre le thème</strong><small>Comprends le défi de la session.</small></li>
+          <li><span>02</span><strong>Écris ta punchline</strong><small>Une idée originale, avec tes mots.</small></li>
+          <li><span>03</span><strong>Entre dans l’arène</strong><small>Après modération, la communauté vote.</small></li>
+        </ol>
+      </section>
 
       <div class="pb-cloud-auth" id="pb-cloud-auth">
         <div class="pb-auth-tabs" id="pb-cloud-auth-tabs" role="tablist" aria-label="Accès au compte">
@@ -1536,9 +1548,10 @@
         </div>
       </div>
     </section>
+    </main>
 
-    <!-- HEADER -->
-    <header>
+    <!-- ARCHIVE UI: hidden; member navigation lives in the authenticated application shell above. -->
+    <header class="pb-legacy-interface" aria-hidden="true">
         <div class="logo" onclick="navigateTo('home')">
             <img src="assets/favicon.svg" alt="Punchi Battle" class="logo-img" width="52" height="52">
             <div class="logo-text">
@@ -1559,8 +1572,8 @@
         </button>
     </header>
 
-    <!-- MAIN -->
-    <main>
+    <!-- Archived local prototype: kept in source history, never displayed as live product data. -->
+    <main class="pb-legacy-interface" aria-hidden="true">
         
         <!-- ==================== HOME SECTION ==================== -->
         <div id="section-home" class="section-view active">
@@ -1850,8 +1863,8 @@
 
     </main>
 
-    <!-- FOOTER -->
-    <footer>
+    <!-- Archived local prototype footer. -->
+    <footer class="pb-legacy-interface" aria-hidden="true">
         <p>© 2026 <span>Punchi Battle</span> — L'Arène des Mots</p>
     </footer>
 
@@ -2397,8 +2410,8 @@
             }, 10000);
         }
 
-        // Start
-        init();
+        // The former local demo is intentionally not started; production views use Supabase.
+        // Its markup remains hidden below for historical reference only.
     </script>
 </body>
 </html>
