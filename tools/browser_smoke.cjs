@@ -71,7 +71,7 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
     await page.locator("#pb-public-hero-title").waitFor({ state: "visible" });
     const publicHeroText = (await page.locator("#pb-public-hero-title").textContent()) || "";
     assert(
-      publicHeroText.replace(/\\s+/g, " ").includes("Ta punchline."),
+      publicHeroText.replace(/\s+/g, " ").includes("Ta punchline."),
       "La nouvelle présentation publique de l'arène est absente : " + publicHeroText
     );
     await page.locator("#pb-public-signup").click();
