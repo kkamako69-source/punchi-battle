@@ -44,3 +44,8 @@ The experience is organized around one real product shell. Visitors first see ac
 ## Regression checks
 
 The Playwright smoke test verifies that the style sheet is loaded, the active brand token is coral, the legacy demo is not visible, authentication/OTP controls still work, anonymous moderation access stays denied, and the entry experience fits 390px and 320px viewports.
+
+
+## Public entry story
+
+The signed-out entry explains the three real steps: choose an open theme, write an original punchline, then pass moderation before community voting. It must not imply that voting starts before moderation approval. Keep the invitation visible on narrow screens without adding a second navigation shell.
