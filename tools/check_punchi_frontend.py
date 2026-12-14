@@ -188,10 +188,13 @@ def main() -> int:
         errors.append("navigation réelle entre les écrans membre manquante")
     if 'id="pb-cloud-auth-tabs"' not in html or "function setAuthMode" not in client:
         errors.append("séparation des écrans connexion / inscription manquante")
-    # Keep the previous mock dashboard hidden from the new account-first product shell.
-    compact = re.sub(r"\s+", "", html)
-    if "body>header,body>main,body>footer{display:none!important;}" not in compact:
-        errors.append("ancienne interface fictive visible dans le shell membre")
+    # The old mock dashboard must be removed, not merely hidden with CSS.
+    legacy_markers = ("<!-- HEADER -->", "const punchlines = [", "const leaderboard = [", 'id="section-home"', "function saveDemoState")
+    present_legacy = [marker for marker in legacy_markers if marker in html]
+    if present_legacy:
+        errors.append("ancienne interface de démonstration encore présente : " + ", ".join(present_legacy))
+    if "pb-premium-hero" not in html or "pb-site-footer" not in html:
+        errors.append("nouvelle expérience publique Punchi Battle incomplète")
     if ".from(\"member_leaderboard\")" not in client or "rank_number" not in client:
         errors.append("classement et rang individuel non reliés à PostgreSQL")
     if "recordPrivacyConsent(user)" not in client or "account_consents" not in client:
