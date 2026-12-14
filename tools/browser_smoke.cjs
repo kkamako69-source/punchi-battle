@@ -36,6 +36,11 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
     });
     assert(response && response.ok(), "La page Punchi Battle n'a pas répondu avec succès.");
     await page.locator("#pb-cloud-title").waitFor({ state: "visible" });
+    const experienceCss = await page.request.get(new URL("punchi-experience.css", baseUrl).toString());
+    assert(experienceCss.ok(), "La nouvelle feuille de style Punchi n'est pas chargée.");
+    assert(await page.locator("#pb-cloud ~ header").isHidden(), "L'ancien en-tête de démonstration ne doit pas rester visible.");
+    assert(await page.locator("#pb-cloud ~ main").isHidden(), "L'ancienne maquette avec des votes de démonstration ne doit pas rester visible.");
+    assert(await page.locator("#pb-cloud ~ footer").isHidden(), "L'ancien pied de page de démonstration ne doit pas rester visible.");
 
     // Wait for Supabase session initialization to leave its initial loading state.
     await page.waitForFunction(
