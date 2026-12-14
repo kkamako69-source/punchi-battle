@@ -38,9 +38,14 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
     await page.locator("#pb-cloud-title").waitFor({ state: "visible" });
     const experienceCss = await page.request.get(new URL("punchi-experience.css", baseUrl).toString());
     assert(experienceCss.ok(), "La nouvelle feuille de style Punchi n'est pas chargée.");
-    assert(await page.locator("#pb-cloud ~ header").isHidden(), "L'ancien en-tête de démonstration ne doit pas rester visible.");
-    assert(await page.locator("#pb-cloud ~ main").isHidden(), "L'ancienne maquette avec des votes de démonstration ne doit pas rester visible.");
-    assert(await page.locator("#pb-cloud ~ footer").isHidden(), "L'ancien pied de page de démonstration ne doit pas rester visible.");
+    assert.equal(await page.locator("body > header").count(), 0, "L'ancien en-tête de démonstration doit être supprimé.");
+    assert.equal(await page.locator("body > main").count(), 0, "L'ancienne maquette de démonstration doit être supprimée.");
+    assert.equal(await page.locator(".section-view, #section-home, #leaderboard-list").count(), 0, "Les vues et classements fictifs ne doivent plus exister.");
+    const visibleProductCopy = await page.locator("body").innerText();
+    for (const demoValue of ["LyricKiller", "12.4K", "Profil de démonstration", "350\nVictoires"]) {
+      assert(!visibleProductCopy.includes(demoValue), `Donnée de démonstration encore visible : ${demoValue}`);
+    }
+    assert(await page.locator(".pb-premium-hero").isVisible(), "L'introduction produit n'est pas visible.");
 
     // Wait for Supabase session initialization to leave its initial loading state.
     await page.waitForFunction(

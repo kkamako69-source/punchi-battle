@@ -154,10 +154,20 @@ def main() -> int:
         if required not in client:
             errors.append(f"fonction de compte international / consentement manquante : {required}")
 
-    if "window.PunchiBattleAuth?.isAuthenticated !== true" not in html:
-        errors.append("verrouillage des menus avant inscription manquant")
-    if 'data-auth-required="true"' not in html:
-        errors.append("état visuel des menus verrouillés absent")
+    if (
+        "renderProtectedNavigation" not in client
+        or "window.PunchiBattleAuth = { isAuthenticated: unlocked }" not in client
+        or "const unlocked = Boolean(currentUser && privacyAccepted && profileReady)" not in client
+        or 'button.setAttribute("aria-disabled", unlocked ? "false" : "true")' not in client
+    ):
+        errors.append("verrouillage réel des menus avant inscription / consentement manquant")
+    for view in ("arena", "participate", "ranking", "profile", "settings"):
+        pattern = re.compile(
+            r'<button(?=[^>]*data-pb-view="' + re.escape(view) + r'")'
+            r'(?=[^>]*aria-disabled="true")[^>]*>'
+        )
+        if not pattern.search(html):
+            errors.append(f"menu membre non verrouillé par défaut : {view}")
     if "pb-cloud-phone-privacy-consent" not in html or "pb-cloud-privacy-consent" not in html:
         errors.append("acceptation de la politique requise à l’inscription manquante")
     if "pb-cloud-existing-consent" not in html:
@@ -188,10 +198,13 @@ def main() -> int:
         errors.append("navigation réelle entre les écrans membre manquante")
     if 'id="pb-cloud-auth-tabs"' not in html or "function setAuthMode" not in client:
         errors.append("séparation des écrans connexion / inscription manquante")
-    # Keep the previous mock dashboard hidden from the new account-first product shell.
-    compact = re.sub(r"\s+", "", html)
-    if "body>header,body>main,body>footer{display:none!important;}" not in compact:
-        errors.append("ancienne interface fictive visible dans le shell membre")
+    # The old mock dashboard must be removed, not merely hidden with CSS.
+    legacy_markers = ("<!-- HEADER -->", "const punchlines = [", "const leaderboard = [", 'id="section-home"', "function saveDemoState")
+    present_legacy = [marker for marker in legacy_markers if marker in html]
+    if present_legacy:
+        errors.append("ancienne interface de démonstration encore présente : " + ", ".join(present_legacy))
+    if "pb-premium-hero" not in html or "pb-site-footer" not in html:
+        errors.append("nouvelle expérience publique Punchi Battle incomplète")
     if ".from(\"member_leaderboard\")" not in client or "rank_number" not in client:
         errors.append("classement et rang individuel non reliés à PostgreSQL")
     if "recordPrivacyConsent(user)" not in client or "account_consents" not in client:
@@ -282,9 +295,13 @@ def main() -> int:
         errors.append("fichier punchi-experience.css manquant")
     else:
         experience_css = experience_css_path.read_text(encoding="utf-8")
-        for required in ("#pb-cloud ~ header", "#pb-cloud ~ main", "#pb-cloud ~ footer"):
-            if required not in experience_css:
-                errors.append(f"ancienne maquette de démonstration non masquée : {required}")
+        if "#pb-cloud ~ header" in experience_css or "#pb-cloud ~ main" in experience_css:
+            errors.append("masquage CSS de l'ancienne maquette encore présent : le HTML doit être nettoyé")
+        if ".pb-premium-hero" not in experience_css or ".pb-site-footer" not in experience_css:
+            errors.append("styles de la nouvelle entrée publique incomplets")
+    legacy_markers = ("<!-- HEADER -->", "const punchlines = [", "const leaderboard = [", 'id="section-home"', "function saveDemoState")
+    if any(marker in html for marker in legacy_markers):
+        errors.append("ancienne interface de démonstration encore présente dans index.html")
     if '<base target="_blank">' in html:
         errors.append("cible _blank globale : les navigations internes ne doivent pas s'ouvrir dans un nouvel onglet")
 
