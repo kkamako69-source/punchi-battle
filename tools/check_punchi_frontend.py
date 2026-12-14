@@ -154,10 +154,20 @@ def main() -> int:
         if required not in client:
             errors.append(f"fonction de compte international / consentement manquante : {required}")
 
-    if "window.PunchiBattleAuth?.isAuthenticated !== true" not in html:
-        errors.append("verrouillage des menus avant inscription manquant")
-    if 'data-auth-required="true"' not in html:
-        errors.append("état visuel des menus verrouillés absent")
+    if (
+        "renderProtectedNavigation" not in client
+        or "window.PunchiBattleAuth = { isAuthenticated: unlocked }" not in client
+        or "const unlocked = Boolean(currentUser && privacyAccepted && profileReady)" not in client
+        or 'button.setAttribute("aria-disabled", unlocked ? "false" : "true")' not in client
+    ):
+        errors.append("verrouillage réel des menus avant inscription / consentement manquant")
+    for view in ("arena", "participate", "ranking", "profile", "settings"):
+        pattern = re.compile(
+            r'<button(?=[^>]*data-pb-view="' + re.escape(view) + r'")'
+            r'(?=[^>]*aria-disabled="true")[^>]*>'
+        )
+        if not pattern.search(html):
+            errors.append(f"menu membre non verrouillé par défaut : {view}")
     if "pb-cloud-phone-privacy-consent" not in html or "pb-cloud-privacy-consent" not in html:
         errors.append("acceptation de la politique requise à l’inscription manquante")
     if "pb-cloud-existing-consent" not in html:
