@@ -285,9 +285,13 @@ def main() -> int:
         errors.append("fichier punchi-experience.css manquant")
     else:
         experience_css = experience_css_path.read_text(encoding="utf-8")
-        for required in ("#pb-cloud ~ header", "#pb-cloud ~ main", "#pb-cloud ~ footer"):
-            if required not in experience_css:
-                errors.append(f"ancienne maquette de démonstration non masquée : {required}")
+        if "#pb-cloud ~ header" in experience_css or "#pb-cloud ~ main" in experience_css:
+            errors.append("masquage CSS de l'ancienne maquette encore présent : le HTML doit être nettoyé")
+        if ".pb-premium-hero" not in experience_css or ".pb-site-footer" not in experience_css:
+            errors.append("styles de la nouvelle entrée publique incomplets")
+    legacy_markers = ("<!-- HEADER -->", "const punchlines = [", "const leaderboard = [", 'id="section-home"', "function saveDemoState")
+    if any(marker in html for marker in legacy_markers):
+        errors.append("ancienne interface de démonstration encore présente dans index.html")
     if '<base target="_blank">' in html:
         errors.append("cible _blank globale : les navigations internes ne doivent pas s'ouvrir dans un nouvel onglet")
 
