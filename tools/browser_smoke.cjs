@@ -36,6 +36,14 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
     });
     assert(response && response.ok(), "La page Punchi Battle n'a pas répondu avec succès.");
     await page.locator("#pb-cloud-title").waitFor({ state: "visible" });
+    assert(await page.locator(".pb-product-intro").isVisible(), "L'introduction produit publique est absente.");
+    await page.setViewportSize({ width: 320, height: 740 });
+    const productIntroWidth = await page.locator(".pb-product-intro").evaluate((node) => ({
+      width: node.getBoundingClientRect().width,
+      scrollWidth: node.scrollWidth,
+    }));
+    assert(productIntroWidth.scrollWidth <= productIntroWidth.width + 1, "L'introduction déborde à 320px.");
+    await page.setViewportSize({ width: 390, height: 844 });
 
     // Wait for Supabase session initialization to leave its initial loading state.
     await page.waitForFunction(
