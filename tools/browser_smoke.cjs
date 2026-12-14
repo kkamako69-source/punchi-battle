@@ -68,8 +68,13 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
       `Débordement horizontal mobile : contenu ${width.content}px pour une fenêtre ${width.viewport}px.`
     );
 
-    await page.locator('#pb-cloud-auth-tabs [data-pb-auth-mode="signup"]').click();
-    assert(await page.locator("#pb-cloud-signup").isVisible(), "L'écran d'inscription ne s'ouvre pas.");
+    await page.locator("#pb-public-hero-title").waitFor({ state: "visible" });
+    assert(
+      (await page.locator("#pb-public-hero-title").innerText()).includes("Ta punchline."),
+      "La nouvelle présentation publique de l'arène est absente."
+    );
+    await page.locator("#pb-public-signup").click();
+    assert(await page.locator("#pb-cloud-signup").isVisible(), "Le CTA public ne mène pas au formulaire d'inscription.");
     await page.locator('#pb-cloud-auth-tabs [data-pb-auth-mode="login"]').click();
     assert(await page.locator("#pb-cloud-login").isVisible(), "L'écran de connexion ne s'ouvre pas.");
 
