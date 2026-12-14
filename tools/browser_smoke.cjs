@@ -36,6 +36,12 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
     });
     assert(response && response.ok(), "La page Punchi Battle n'a pas répondu avec succès.");
     await page.locator("#pb-cloud-title").waitFor({ state: "visible" });
+    await page.locator(".pb-public-intro").waitFor({ state: "visible" });
+    assert.equal(
+      await page.locator(".pb-legacy-interface:visible").count(),
+      0,
+      "L’ancienne maquette locale ne doit pas apparaître dans l’application publique."
+    );
 
     // Wait for Supabase session initialization to leave its initial loading state.
     await page.waitForFunction(
