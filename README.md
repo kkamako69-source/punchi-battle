@@ -43,7 +43,8 @@ Voir [Configuration Supabase](supabase/CONFIGURATION.md) et [Politique de confid
 Le démarrage, les parcours d’accès et le refus d’accès anonyme à la console de modération sont couverts par un test Playwright mobile. Les dix-sept migrations locales correspondent à l’historique Supabase du 8 décembre. Les contrôles navigateur ne remplacent pas les tests de bout en bout avec deux comptes réels.
 
 
-- `index.html` : shell membre, portail d’accès, menus Arène/Classement/Profil et notice de confidentialité.
+- `index.html` : entrée publique éditoriale, portail d’accès et espace membre Arène/Participer/Classement/Profil/Paramètres.
+- L’ancien prototype local intégré au fichier est conservé comme référence historique, masqué de l’interface publique ; ses faux scores et anciens écrans ne sont pas présentés comme des données réelles.
 - `supabase.js` : client navigateur épinglé à `@supabase/supabase-js@2.119.2`, avec clé publishable uniquement.
 - `supabase/migrations/` : dix-sept migrations SQL versionnées et appliquées au projet Supabase.
 - `supabase/seed.sql` : six thèmes de départ désactivés.
