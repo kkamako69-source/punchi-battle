@@ -48,4 +48,4 @@ The Playwright smoke test verifies that the style sheet is loaded, the active br
 
 ## Public entry story
 
-The signed-out entry explains the three real steps: choose an open theme, write an original punchline, then pass moderation before community voting. It must not imply that voting starts before moderation approval. Keep the invitation visible on narrow screens without adding a second navigation shell.
+The signed-out entry uses an editorial hero, original Punchi typographic artwork and a three-step strip: choose an open theme, write an original punchline, then pass moderation before community voting. A dedicated public CTA opens the signup tab and focuses the username field. It must not imply that voting starts before moderation approval. Keep the invitation visible on 320px and 390px screens without adding a second navigation shell.
