@@ -47,6 +47,24 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
       { timeout: 30_000 }
     );
 
+    // Verify the product design layer and remove the duplicate legacy demo from the public journey.
+    assert.equal(
+      await page.locator('link[rel="stylesheet"][href="assets/punchi-pro.css"]').count(),
+      1,
+      "La feuille de style produit Punchi n'est pas référencée."
+    );
+    await page.waitForFunction(
+      () => Boolean(document.querySelector('link[href="assets/punchi-pro.css"]')?.sheet),
+      null,
+      { timeout: 10_000 }
+    );
+    const brandAccent = await page.locator("#pb-cloud").evaluate((element) =>
+      getComputedStyle(element).getPropertyValue("--pb-app-accent").trim()
+    );
+    assert.equal(brandAccent, "#ff6247", "L'accent de la zone membre doit suivre l'identité rouge/corail Punchi.");
+    assert(await page.locator("body > header").isHidden(), "L'ancienne navigation de démonstration ne doit plus être visible.");
+    assert(await page.locator("body > main").isHidden(), "L'ancienne interface de démonstration ne doit plus être visible.");
+
     const bodyText = await page.locator("body").innerText();
     assert(
       !bodyText.includes("passwordRecoveryPending is not defined"),
@@ -67,6 +85,17 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
       width.content <= width.viewport + 2,
       `Débordement horizontal mobile : contenu ${width.content}px pour une fenêtre ${width.viewport}px.`
     );
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    const compactWidth = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    assert(
+      compactWidth.content <= compactWidth.viewport + 2,
+      "Débordement horizontal sur un petit écran 320px."
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
 
     await page.locator('#pb-cloud-auth-tabs [data-pb-auth-mode="signup"]').click();
     assert(await page.locator("#pb-cloud-signup").isVisible(), "L'écran d'inscription ne s'ouvre pas.");
