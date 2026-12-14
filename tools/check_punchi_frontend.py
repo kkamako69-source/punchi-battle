@@ -275,6 +275,19 @@ def main() -> int:
         if "{{ .Token }}" not in template or "{{ .ConfirmationURL }}" in template:
             errors.append("le modèle doit afficher le code {{ .Token }} sans lien à usage unique")
 
+    if 'href="punchi-experience.css"' not in html:
+        errors.append("feuille de style de l'expérience produit absente")
+    experience_css_path = ROOT / "punchi-experience.css"
+    if not experience_css_path.is_file():
+        errors.append("fichier punchi-experience.css manquant")
+    else:
+        experience_css = experience_css_path.read_text(encoding="utf-8")
+        for required in ("#pb-cloud ~ header", "#pb-cloud ~ main", "#pb-cloud ~ footer"):
+            if required not in experience_css:
+                errors.append(f"ancienne maquette de démonstration non masquée : {required}")
+    if '<base target="_blank">' in html:
+        errors.append("cible _blank globale : les navigations internes ne doivent pas s'ouvrir dans un nouvel onglet")
+
     if errors:
         for error in errors:
             fail(error)
