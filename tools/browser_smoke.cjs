@@ -36,13 +36,16 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
     });
     assert(response && response.ok(), "La page Punchi Battle n'a pas répondu avec succès.");
     await page.locator("#pb-cloud-title").waitFor({ state: "visible" });
-    assert(await page.locator(".pb-product-intro").isVisible(), "L'introduction produit publique est absente.");
+    await page.locator("#pb-public-hero-title").waitFor({ state: "visible" });
+    const heroText = (await page.locator("#pb-public-hero-title").innerText()).replace(/\s+/g, " ").toLocaleLowerCase("fr");
+    assert(heroText.includes("ta punchline."), "La promesse principale de l'arène est absente.");
+    assert.equal(await page.locator(".pb-process-card").count(), 3, "Les trois étapes du produit doivent être visibles.");
     await page.setViewportSize({ width: 320, height: 740 });
-    const productIntroWidth = await page.locator(".pb-product-intro").evaluate((node) => ({
-      width: node.getBoundingClientRect().width,
-      scrollWidth: node.scrollWidth,
+    const publicEntryWidth = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
     }));
-    assert(productIntroWidth.scrollWidth <= productIntroWidth.width + 1, "L'introduction déborde à 320px.");
+    assert(publicEntryWidth.content <= publicEntryWidth.viewport + 2, "L'entrée publique déborde à 320px.");
     await page.setViewportSize({ width: 390, height: 844 });
 
     // Wait for Supabase session initialization to leave its initial loading state.
@@ -105,8 +108,8 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
     );
     await page.setViewportSize({ width: 390, height: 844 });
 
-    await page.locator('#pb-cloud-auth-tabs [data-pb-auth-mode="signup"]').click();
-    assert(await page.locator("#pb-cloud-signup").isVisible(), "L'écran d'inscription ne s'ouvre pas.");
+    await page.locator("#pb-public-signup").click();
+    assert(await page.locator("#pb-cloud-signup").isVisible(), "Le bouton public ne mène pas à l'inscription.");
     await page.locator('#pb-cloud-auth-tabs [data-pb-auth-mode="login"]').click();
     assert(await page.locator("#pb-cloud-login").isVisible(), "L'écran de connexion ne s'ouvre pas.");
 
