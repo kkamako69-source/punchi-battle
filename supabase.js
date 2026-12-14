@@ -1104,6 +1104,12 @@ authTabs?.addEventListener("click", (event) => {
   if (button) setAuthMode(button.dataset.pbAuthMode);
 });
 
+$("pb-public-signup")?.addEventListener("click", () => {
+  setAuthMode("signup");
+  authForms.scrollIntoView({ behavior: "smooth", block: "center" });
+  $("pb-cloud-signup-username")?.focus({ preventScroll: true });
+});
+
 memberNav.addEventListener("click", (event) => {
   const button = event.target.closest("[data-pb-view]");
   if (!button) return;
