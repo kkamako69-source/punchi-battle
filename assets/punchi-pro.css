@@ -1,0 +1,303 @@
+/* Punchi Battle — coherent product identity and member-app layer.
+   Keep the legacy demo markup in Git for rollback, but do not expose its
+   duplicate navigation or fictional profile metrics to real members. */
+:root {
+  color-scheme: dark;
+  --primary: #ff6247;
+  --primary-dark: #df4932;
+  --secondary: #101720;
+  --accent: #17232e;
+  --gold: #edc66f;
+  --text: #f5f3ed;
+  --text-muted: #a8b3bd;
+  --surface: #080d13;
+  --card: #141d27;
+  --gradient: linear-gradient(125deg, #ff6247 0%, #f08a4b 58%, #edc66f 100%);
+  --pb-app-bg: #080d13;
+  --pb-app-surface: #111a24;
+  --pb-app-surface-2: #172430;
+  --pb-app-line: rgba(223, 235, 240, .12);
+  --pb-app-text: #f5f3ed;
+  --pb-app-muted: #a8b3bd;
+  --pb-app-accent: #ff6247;
+  --pb-app-accent-soft: rgba(255, 98, 71, .12);
+}
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 98, 71, .10), transparent 34rem),
+    radial-gradient(ellipse at 92% 86%, rgba(237, 198, 111, .06), transparent 30rem),
+    var(--surface);
+  color: var(--text);
+  line-height: 1.6;
+}
+.bg-animation {
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 98, 71, .07), transparent 55%);
+}
+.bg-animation::before {
+  opacity: .18;
+  background-size: 72px 72px;
+  animation: none;
+}
+.pb-welcome-banner {
+  padding: .85rem 1.25rem;
+  background: rgba(255, 98, 71, .07);
+  border-bottom: 1px solid rgba(255, 98, 71, .18);
+  color: #e8ded4;
+  font-size: .82rem;
+  letter-spacing: .01em;
+}
+#pb-cloud.pb-cloud-section {
+  width: min(1320px, calc(100% - 2.5rem));
+  margin: clamp(1rem, 3vw, 2.5rem) auto 3rem;
+  padding: clamp(1rem, 2.7vw, 2.25rem);
+  border: 1px solid var(--pb-app-line);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(255, 98, 71, .09), transparent 36%),
+    linear-gradient(155deg, rgba(18, 27, 37, .98), rgba(8, 13, 19, .99));
+  box-shadow: 0 26px 80px rgba(0, 0, 0, .34);
+}
+.pb-app-brandbar {
+  padding-bottom: 1.2rem;
+  border-bottom-color: var(--pb-app-line);
+}
+.pb-app-brand img {
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(255, 98, 71, .15);
+}
+.pb-app-brand strong {
+  letter-spacing: .16em;
+  font-size: .9rem;
+}
+.pb-app-brand span {
+  letter-spacing: .18em;
+}
+.pb-app-brand-status {
+  color: var(--pb-app-muted);
+}
+.pb-app-brand-status i {
+  background: var(--pb-app-accent);
+  box-shadow: 0 0 0 4px rgba(255, 98, 71, .12);
+}
+#pb-cloud > .pb-cloud-heading {
+  align-items: flex-end;
+  margin: 1.5rem 0 1.35rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--pb-app-line);
+}
+#pb-cloud .pb-cloud-kicker {
+  color: var(--gold);
+  font-size: .68rem;
+  letter-spacing: .2em;
+}
+#pb-cloud-title {
+  color: var(--pb-app-text);
+  font-family: Inter, sans-serif;
+  font-size: clamp(1.8rem, 4vw, 2.65rem);
+  font-weight: 850;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+#pb-cloud .pb-cloud-status {
+  max-width: 34rem;
+  color: var(--pb-app-muted);
+  font-size: .82rem;
+}
+#pb-cloud .pb-auth-tabs {
+  border: 1px solid var(--pb-app-line);
+  border-radius: 13px;
+  background: rgba(0, 0, 0, .24);
+}
+#pb-cloud .pb-auth-tabs button {
+  min-height: 44px;
+  border-radius: 10px;
+  color: var(--pb-app-muted);
+}
+#pb-cloud .pb-auth-tabs button[aria-selected="true"] {
+  background: var(--pb-app-accent);
+  color: #210e09;
+}
+#pb-cloud-login, #pb-cloud-signup,
+#pb-cloud .pb-cloud-card {
+  border-color: var(--pb-app-line);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(23, 36, 48, .96), rgba(15, 23, 32, .98));
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .16);
+}
+#pb-cloud .pb-cloud-field label {
+  color: #d9e0e3;
+  font-size: .78rem;
+  font-weight: 750;
+}
+#pb-cloud .pb-cloud-field input,
+#pb-cloud .pb-cloud-field textarea,
+#pb-cloud .pb-cloud-field select {
+  min-height: 46px;
+  border: 1px solid rgba(220, 232, 238, .18);
+  border-radius: 11px;
+  background: #0b121a;
+  color: var(--pb-app-text);
+  font: inherit;
+}
+#pb-cloud .pb-cloud-field input:focus-visible,
+#pb-cloud .pb-cloud-field textarea:focus-visible,
+#pb-cloud .pb-cloud-field select:focus-visible {
+  outline: 3px solid var(--gold) !important;
+  outline-offset: 2px;
+}
+#pb-cloud .pb-cloud-button {
+  min-height: 48px;
+  border: 1px solid var(--pb-app-accent);
+  border-radius: 12px;
+  background: var(--pb-app-accent);
+  color: #210e09;
+  font-weight: 900;
+  letter-spacing: .01em;
+  box-shadow: 0 8px 22px rgba(255, 98, 71, .14);
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+#pb-cloud .pb-cloud-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(255, 98, 71, .2);
+}
+#pb-cloud .pb-cloud-small-button {
+  min-height: 42px;
+  border: 1px solid rgba(237, 198, 111, .28);
+  border-radius: 11px;
+  background: rgba(237, 198, 111, .055);
+  color: #f0d79f;
+  font-weight: 750;
+}
+#pb-cloud .pb-cloud-small-button:hover:not(:disabled) {
+  border-color: rgba(237, 198, 111, .6);
+  background: rgba(237, 198, 111, .11);
+}
+#pb-cloud .pb-cloud-account {
+  border: 1px solid rgba(255, 98, 71, .24);
+  border-radius: 16px;
+  background: rgba(255, 98, 71, .08);
+}
+#pb-cloud .pb-cloud-nav {
+  gap: .42rem;
+}
+#pb-cloud .pb-cloud-menu-button {
+  min-height: 58px;
+  border-radius: 12px;
+  color: #c9d2d8;
+}
+#pb-cloud .pb-cloud-menu-button.active {
+  border-color: rgba(255, 98, 71, .28);
+  background: var(--pb-app-accent-soft);
+  color: #fff8f3;
+  box-shadow: inset 3px 0 0 var(--pb-app-accent);
+}
+#pb-cloud .pb-menu-icon {
+  background: rgba(255, 255, 255, .055);
+}
+#pb-cloud .pb-cloud-entry {
+  border-color: var(--pb-app-line);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .028);
+}
+#pb-cloud .pb-cloud-entry-meta strong {
+  color: var(--gold);
+}
+#pb-cloud .pb-cloud-vote {
+  border-color: rgba(255, 98, 71, .42);
+  color: #ffd5ca;
+}
+#pb-cloud .pb-cloud-vote.is-voted {
+  border-color: var(--pb-app-accent);
+  background: var(--pb-app-accent);
+  color: #210e09;
+}
+#pb-cloud .pb-cloud-pending {
+  border-color: rgba(237, 198, 111, .22);
+  background: rgba(237, 198, 111, .06);
+}
+#pb-cloud .pb-cloud-pending h4,
+#pb-cloud .pb-cloud-theme strong {
+  color: var(--gold);
+}
+#pb-cloud .pb-cloud-theme p {
+  color: #c6d0d6;
+}
+#pb-cloud .pb-app-sidebar {
+  top: 1.25rem;
+  border-color: var(--pb-app-line);
+  border-radius: 17px;
+  background: rgba(8, 14, 21, .82);
+}
+#pb-cloud .pb-app-pagehead {
+  margin-bottom: 1rem;
+}
+#pb-cloud .pb-app-card-heading {
+  border-bottom-color: var(--pb-app-line);
+}
+#pb-cloud .pb-cloud-empty-state {
+  border-color: var(--pb-app-line);
+  border-radius: 15px;
+}
+#pb-cloud .pb-contact-panel {
+  border-color: var(--pb-app-line);
+  border-radius: 16px;
+}
+#pb-cloud .pb-cloud-message {
+  border-radius: 11px;
+}
+#pb-cloud [hidden] {
+  display: none !important;
+}
+/* Retire le second produit de démonstration du parcours utilisateur.
+   Son HTML reste présent afin de garder une référence de migration. */
+body > header,
+body > main,
+body > footer {
+  display: none !important;
+}
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--gold) !important;
+  outline-offset: 3px;
+}
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+@media (max-width: 920px) {
+  #pb-cloud .pb-app-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #pb-cloud .pb-app-sidebar {
+    position: static;
+  }
+}
+@media (max-width: 760px) {
+  #pb-cloud.pb-cloud-section {
+    width: calc(100% - 1rem);
+    margin: .65rem auto 1.5rem;
+    padding: 1rem;
+    border-radius: 19px;
+  }
+  #pb-cloud > .pb-cloud-heading {
+    align-items: flex-start;
+    gap: .65rem;
+  }
+  #pb-cloud-title {
+    font-size: clamp(1.7rem, 8vw, 2.25rem);
+  }
+  .pb-app-brand-status {
+    font-size: .68rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .bg-animation::before { animation: none !important; }
+  #pb-cloud .pb-cloud-button { transition: none !important; }
+}
