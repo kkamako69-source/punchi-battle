@@ -1114,20 +1114,32 @@ $("pb-cloud-refresh").addEventListener("click", () => {
   void loadCloudData();
 });
 
-async function initialize() {
+function reportSessionSyncError(error) {
+  console.error("Punchi Battle session synchronization error:", error);
+  statusNode.textContent = "La connexion est reconnue, mais la préparation du compte a échoué. Réessaie.";
+  setMessage(authMessage, "Impossible de préparer ton espace membre. Réessaie ou actualise la page.", "error");
+}
+
+function initialize() {
   try {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
     passwordRecoveryPending = hashParams.get("type") === "recovery";
-    const { data, error } = await supabase.auth.getSession();
-    if (error) throw error;
-    await syncSession(data.session);
 
+    // INITIAL_SESSION is the single source of truth for the first restored session.
+    // Keep this callback synchronous: Supabase auth events run under an internal lock.
+    // Schedule all follow-up database work in a macrotask, not a Promise microtask.
     supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") {
         passwordRecoveryPending = true;
       }
-      // Defer database calls until Supabase has released its internal auth lock.
-      Promise.resolve().then(() => syncSession(session));
+
+      // A refreshed token does not change this app's profile or consent state.
+      // Avoid repeating all profile/database queries for routine token refreshes.
+      if (event === "TOKEN_REFRESHED") return;
+
+      window.setTimeout(() => {
+        void syncSession(session).catch(reportSessionSyncError);
+      }, 0);
     });
   } catch (error) {
     console.error("Punchi Battle initialization error:", error);
