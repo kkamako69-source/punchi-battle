@@ -80,6 +80,8 @@ def main() -> int:
         if "<!doctype html" not in raw[:2048].lower():
             warnings.append(f"{path.relative_to(ROOT)}: fragment HTML (contrôle documentaire ignoré)")
             continue
+        if path.relative_to(ROOT).as_posix() == "index.html" and "</style>yle>" in raw:
+            errors.append("index.html: texte parasite `yle>` après la fermeture d'une balise <style>")
         full_docs += 1
         parser = PageAudit()
         try:

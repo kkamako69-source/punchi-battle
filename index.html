@@ -16,7 +16,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
       *,*::before,*::after{box-sizing:border-box}
@@ -26,7 +26,7 @@
       a{color:inherit}
       :focus-visible{outline:3px solid #ffd17b;outline-offset:3px}
       @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-    </style>yle>
+    </style>
 
 <style id="accessibility-enhancements">
 :where(a,button,input,select,textarea,[tabindex]):focus-visible {
@@ -58,6 +58,11 @@
           <p class="pb-premium-kicker">LA CULTURE DU VERBE · CONGO &amp; AU-DELÀ</p>
           <h1 id="pb-premium-title">Une idée forte.<br><span>Une punchline inoubliable.</span></h1>
           <p class="pb-premium-description">Une scène pour écrire, défendre ta plume et découvrir les voix qui font avancer le rap.</p>
+          <div class="pb-public-actions">
+            <button class="pb-public-primary" id="pb-public-signup" type="button">Créer mon compte MC <span aria-hidden="true">↗</span></button>
+            <button class="pb-public-secondary" id="pb-public-login" type="button">J’ai déjà un compte</button>
+          </div>
+          <p class="pb-premium-footnote">Découvre les thèmes et les règles librement. Le compte est nécessaire pour participer et voter.</p>
         </div>
         <div class="pb-premium-steps" aria-label="Comment participer">
           <span><b>01</b> Crée ton compte</span>
@@ -65,9 +70,75 @@
           <span><b>03</b> Soumets ton texte</span>
         </div>
       </section>
+      <nav class="pb-public-nav" aria-label="Découvrir Punchi Battle">
+        <a href="#pb-public-how">Comment ça marche</a>
+        <a href="#pb-public-themes">Les thèmes</a>
+        <a href="#pb-public-rules">Les règles</a>
+        <a href="#pb-cloud-auth" class="pb-public-nav-cta">Espace membre <span aria-hidden="true">↗</span></a>
+      </nav>
+
+      <div class="pb-public-grid">
+        <section class="pb-public-panel pb-public-how" id="pb-public-how" aria-labelledby="pb-public-how-title">
+          <p class="pb-public-eyebrow">L’EXPÉRIENCE · EN 3 TEMPS</p>
+          <h2 id="pb-public-how-title">La plume d’abord. Le public ensuite.</h2>
+          <ol class="pb-public-steps">
+            <li>
+              <span class="pb-public-step-number">01</span>
+              <div><strong>Choisis un thème ouvert</strong><p>Chaque battle commence par une idée commune et une période de participation clairement indiquée.</p></div>
+            </li>
+            <li>
+              <span class="pb-public-step-number">02</span>
+              <div><strong>Dépose ta punchline</strong><p>Écris un texte original de 10 à 280 caractères. Il passe en modération avant d’être visible.</p></div>
+            </li>
+            <li>
+              <span class="pb-public-step-number">03</span>
+              <div><strong>La communauté vote</strong><p>Les votes portent sur les textes publiés. Le classement suit les résultats enregistrés, pas des scores inventés.</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="pb-public-panel pb-public-theme-panel" id="pb-public-themes" aria-labelledby="pb-public-themes-title">
+          <div class="pb-public-panel-heading">
+            <div>
+              <p class="pb-public-eyebrow">LES PREMIÈRES INSPIRATIONS</p>
+              <h2 id="pb-public-themes-title">Des thèmes pour faire parler ta plume.</h2>
+            </div>
+            <span class="pb-public-status">Rounds non ouverts</span>
+          </div>
+          <p class="pb-public-panel-intro">État vérifié le 15 décembre 2026 : ces six thèmes sont préparés dans la base de Punchi Battle, mais aucun round n’est ouvert. L’équipe de modération annoncera les dates avant le lancement.</p>
+          <div class="pb-theme-preview-list">
+            <article class="pb-theme-preview"><span>01 / LOYAUTÉ</span><h3>La Trahison</h3><p>Confiance, loyauté et retournements de situation.</p></article>
+            <article class="pb-theme-preview"><span>02 / AMBITION</span><h3>L’Ambition</h3><p>Objectifs, discipline et dépassement de soi.</p></article>
+            <article class="pb-theme-preview"><span>03 / RÉALITÉ</span><h3>La Rue</h3><p>Vie quotidienne, débrouillardise et observation sociale.</p></article>
+            <article class="pb-theme-preview"><span>04 / ÉMOTION</span><h3>L’Amour Perdu</h3><p>Relations, émotions et histoires personnelles.</p></article>
+            <article class="pb-theme-preview"><span>05 / RÉSILIENCE</span><h3>La Victoire</h3><p>Résilience, réussite et esprit de compétition.</p></article>
+            <article class="pb-theme-preview"><span>06 / INTROSPECTION</span><h3>La Solitude</h3><p>Identité, introspection et force intérieure.</p></article>
+          </div>
+        </section>
+
+        <section class="pb-public-panel pb-public-rules-panel" id="pb-public-rules" aria-labelledby="pb-public-rules-title">
+          <p class="pb-public-eyebrow">LE FAIR-PLAY FAIT PARTIE DU JEU</p>
+          <h2 id="pb-public-rules-title">Une arène exigeante, des règles simples.</h2>
+          <div class="pb-public-rule-list">
+            <p><strong>Originalité.</strong> Publie tes propres textes ; pas de copie ni d’usurpation.</p>
+            <p><strong>Format.</strong> Une participation compte entre 10 et 280 caractères et respecte le thème ouvert.</p>
+            <p><strong>Modération.</strong> Une participation reste privée tant qu’elle n’a pas été validée.</p>
+            <p><strong>Votes.</strong> Un compte ne peut voter qu’une fois sur une même punchline publiée.</p>
+            <p><strong>Respect.</strong> Signale le spam, le harcèlement et les atteintes aux droits d’auteur.</p>
+          </div>
+        </section>
+
+        <section class="pb-public-panel pb-public-now-panel" aria-labelledby="pb-public-now-title">
+          <p class="pb-public-eyebrow">STATUT DE L’ARÈNE</p>
+          <h2 id="pb-public-now-title">La prochaine battle se prépare.</h2>
+          <p>Il n’y a pas encore de thème ouvert ni de punchline publiée. Les classements commenceront avec les premières participations approuvées et les premiers votes réels.</p>
+          <button class="pb-public-primary pb-public-join-bottom" id="pb-public-signup-bottom" type="button">Rejoindre la communauté <span aria-hidden="true">↗</span></button>
+        </section>
+      </div>
+
       <div class="pb-cloud-heading">
         <div>
-          <p class="pb-cloud-kicker">PUNCHI BATTLE · LA SCÈNE DES PUNCHLINERS</p>
+          <p class="pb-cloud-kicker">ESPACE MEMBRE · CONNEXION / INSCRIPTION</p>
           <h2 id="pb-cloud-title">L’arène des punchlines</h2>
         </div>
         <p class="pb-cloud-status" id="pb-cloud-status" role="status" aria-live="polite">Connexion sécurisée à la base de données…</p>
