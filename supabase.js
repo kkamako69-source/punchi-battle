@@ -1105,12 +1105,26 @@ authTabs?.addEventListener("click", (event) => {
 });
 
 function openPublicAuth(mode) {
+  if (passwordRecoveryPending) return;
+  if (currentUser) {
+    if (!privacyAccepted || !profileReady) {
+      accountConsentForm.hidden = false;
+      accountConsentForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      $("pb-cloud-existing-consent-checkbox")?.focus({ preventScroll: true });
+      return;
+    }
+    showMemberView("arena");
+    memberContent?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   setAuthMode(mode);
+  authTabs.hidden = false;
   authForms.hidden = false;
   emailConfirmationPanel.hidden = true;
   phoneAuthArea.hidden = false;
   recoveryRequestForm.hidden = true;
   recoveryRequestForm.dataset.open = "false";
+  passwordRecoveryForm.hidden = true;
   document.getElementById("pb-cloud-auth")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const target = mode === "signup" ? $("pb-cloud-signup-username") : $("pb-cloud-login-email");
   window.setTimeout(() => target?.focus({ preventScroll: true }), 250);
