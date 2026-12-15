@@ -6,6 +6,7 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,8 +81,9 @@ def main() -> int:
         if "<!doctype html" not in raw[:2048].lower():
             warnings.append(f"{path.relative_to(ROOT)}: fragment HTML (contrôle documentaire ignoré)")
             continue
-        if path.relative_to(ROOT).as_posix() == "index.html" and "</style>yle>" in raw:
-            errors.append("index.html: texte parasite `yle>` après la fermeture d'une balise <style>")
+        # Catch text accidentally appended after a closing style tag.
+        if re.search(r"</style>\s*[A-Za-z][A-Za-z0-9_-]*>", raw, flags=re.IGNORECASE):
+            errors.append(f"{path.relative_to(ROOT)}: texte parasite détecté après une balise </style>")
         full_docs += 1
         parser = PageAudit()
         try:
