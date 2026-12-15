@@ -36,6 +36,20 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
     });
     assert(response && response.ok(), "La page Punchi Battle n'a pas répondu avec succès.");
     await page.locator("#pb-cloud-title").waitFor({ state: "visible" });
+    assert(await page.locator(".pb-premium-hero").isVisible(), "La vitrine publique de Punchi Battle doit être visible.");
+    for (const selector of ["#pb-public-how", "#pb-public-themes", "#pb-public-rules"]) {
+      assert(await page.locator(selector).isVisible(), `La section publique ${selector} est absente.`);
+    }
+    assert.equal(await page.locator(".pb-theme-preview").count(), 6, "Les six thèmes préparés doivent être présentés.");
+    assert(
+      (await page.locator("#pb-public-now-title").innerText()).includes("La prochaine battle se prépare"),
+      "Le statut public ne doit pas inventer des battles déjà ouvertes."
+    );
+    await page.locator("#pb-public-signup").click();
+    assert(await page.locator("#pb-cloud-signup").isVisible(), "Le bouton public ne mène pas à l'inscription.");
+    assert(await page.locator("#pb-cloud-signup-username").evaluate((el) => document.activeElement === el), "Le focus doit arriver sur le pseudo d'inscription.");
+    await page.locator("#pb-public-login").click();
+    assert(await page.locator("#pb-cloud-login").isVisible(), "Le bouton public de connexion ne réouvre pas le formulaire de connexion.");
     const experienceCss = await page.request.get(new URL("punchi-experience.css", baseUrl).toString());
     assert(experienceCss.ok(), "La nouvelle feuille de style Punchi n'est pas chargée.");
     assert.equal(await page.locator("body > header").count(), 0, "L'ancien en-tête de démonstration doit être supprimé.");
@@ -78,6 +92,17 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
       `Débordement horizontal mobile : contenu ${width.content}px pour une fenêtre ${width.viewport}px.`
     );
 
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    const compactWidth = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    assert(
+      compactWidth.content <= compactWidth.viewport + 2,
+      `Débordement à 320px : ${compactWidth.content}px pour ${compactWidth.viewport}px.`
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('#pb-cloud-auth-tabs [data-pb-auth-mode="signup"]').click();
     assert(await page.locator("#pb-cloud-signup").isVisible(), "L'écran d'inscription ne s'ouvre pas.");
     await page.locator('#pb-cloud-auth-tabs [data-pb-auth-mode="login"]').click();
