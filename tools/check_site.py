@@ -17,6 +17,9 @@ class PageAudit(HTMLParser):
         self.html_lang = ""
         self.title_text = ""
         self.in_title = False
+        self.in_head = False
+        self.head_raw_text_depth = 0
+        self.head_text_outside_metadata: list[str] = []
         self.ids: list[str] = []
         self.images_without_alt = 0
         self.external_blank_without_rel = 0
@@ -24,7 +27,12 @@ class PageAudit(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         data = dict(attrs)
-        if tag == "title":
+        normalized_tag = tag.lower()
+        if normalized_tag == "head":
+            self.in_head = True
+        if self.in_head and normalized_tag in {"script", "style"}:
+            self.head_raw_text_depth += 1
+        if normalized_tag == "title":
             self.in_title = True
         if tag == "html":
             self.html_lang = data.get("lang") or ""
@@ -48,12 +56,19 @@ class PageAudit(HTMLParser):
             self.local_refs.append(unquote(parsed.path))
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == "title":
+        normalized_tag = tag.lower()
+        if normalized_tag == "title":
             self.in_title = False
+        if self.in_head and normalized_tag in {"script", "style"}:
+            self.head_raw_text_depth = max(0, self.head_raw_text_depth - 1)
+        if normalized_tag == "head":
+            self.in_head = False
 
     def handle_data(self, data: str) -> None:
         if self.in_title:
             self.title_text += data
+        elif self.in_head and self.head_raw_text_depth == 0 and data.strip():
+            self.head_text_outside_metadata.append(data.strip())
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.handle_starttag(tag, attrs)
@@ -95,6 +110,9 @@ def main() -> int:
             errors.append(f"{relative}: attribut lang manquant sur <html>")
         if not parser.title_text.strip():
             errors.append(f"{relative}: titre <title> manquant ou vide")
+        if parser.head_text_outside_metadata:
+            stray = ", ".join(parser.head_text_outside_metadata[:3])
+            errors.append(f"{relative}: texte inattendu dans <head> hors des balises title/script/style : {stray}")
         duplicates = [item for item, count in Counter(parser.ids).items() if count > 1]
         if duplicates:
             errors.append(f"{relative}: identifiants HTML dupliqués: {', '.join(duplicates)}")

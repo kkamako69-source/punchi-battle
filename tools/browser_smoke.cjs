@@ -147,9 +147,136 @@ const baseUrl = process.env.PUNCHI_BASE_URL || "http://127.0.0.1:4173/";
     assert.deepEqual(pageErrors, [], "Erreur JavaScript non interceptée dans la console de modération.");
     assert.deepEqual(startupErrors, [], "Erreur de démarrage détectée dans la console de modération.");
 
+    // Deterministic account-flow test: the Supabase SDK is replaced with an in-memory
+    // adapter. This verifies the real frontend event/session pipeline without creating
+    // a production account, sending an email, or writing to the live database.
+    const mockContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const mockPage = await mockContext.newPage();
+    const mockPageErrors = [];
+    mockPage.on("pageerror", (error) => mockPageErrors.push(error.message));
+
+    const mockSupabaseModule = `
+      export function createClient() {
+        const listeners = [];
+        const testUser = {
+          id: "00000000-0000-4000-8000-000000000001",
+          email: "member@punchi.test",
+          phone: null,
+          created_at: "2026-01-01T00:00:00.000Z",
+          user_metadata: {
+            username: "test_mc",
+            display_name: "MC Test",
+            pb_privacy_version: "PB-PRIVACY-2026-11-V1",
+            pb_privacy_accepted: true
+          }
+        };
+        const testProfile = {
+          id: testUser.id,
+          username: "test_mc",
+          display_name: "MC Test",
+          bio: "",
+          avatar_url: null
+        };
+
+        const auth = {
+          onAuthStateChange(callback) {
+            listeners.push(callback);
+            window.setTimeout(() => callback("INITIAL_SESSION", null), 0);
+            return { data: { subscription: { unsubscribe() {} } } };
+          },
+          async signInWithPassword({ email }) {
+            const user = { ...testUser, email };
+            const session = { user };
+            window.setTimeout(() => {
+              listeners.forEach((callback) => callback("SIGNED_IN", session));
+            }, 0);
+            return { data: { user, session }, error: null };
+          },
+          async signOut() {
+            window.setTimeout(() => {
+              listeners.forEach((callback) => callback("SIGNED_OUT", null));
+            }, 0);
+            return { data: {}, error: null };
+          },
+          async getSession() {
+            return { data: { session: null }, error: null };
+          }
+        };
+
+        function from(table) {
+          const singleData =
+            table === "account_consents" ? { id: "test-consent" } :
+            table === "profiles" ? testProfile :
+            null;
+          const rows = ["themes", "votes", "entries", "member_leaderboard"].includes(table)
+            ? []
+            : [];
+          const query = {
+            select() { return this; },
+            eq() { return this; },
+            order() { return this; },
+            limit() { return this; },
+            insert() { return this; },
+            update() { return this; },
+            delete() { return this; },
+            maybeSingle() {
+              return Promise.resolve({ data: singleData, error: null });
+            },
+            single() {
+              return Promise.resolve({ data: singleData, error: null });
+            },
+            then(resolve, reject) {
+              return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+            }
+          };
+          return query;
+        }
+
+        return {
+          auth,
+          from,
+          rpc: async () => ({ data: false, error: null })
+        };
+      }
+    `;
+
+    await mockPage.route(
+      /https:\/\/esm\.sh\/@supabase\/supabase-js@2\.119\.2\?bundle/,
+      async (route) => route.fulfill({
+        status: 200,
+        contentType: "application/javascript",
+        headers: { "access-control-allow-origin": "*" },
+        body: mockSupabaseModule
+      })
+    );
+
+    const mockResponse = await mockPage.goto(baseUrl, {
+      waitUntil: "domcontentloaded",
+      timeout: 60_000,
+    });
+    assert(mockResponse && mockResponse.ok(), "La page de test simulé ne s'est pas chargée.");
+    await mockPage.locator("#pb-cloud-login").waitFor({ state: "visible" });
+    await mockPage.locator("#pb-cloud-login-email").fill("member@punchi.test");
+    await mockPage.locator("#pb-cloud-login-password").fill("test-password-never-sent");
+    await mockPage.locator('#pb-cloud-login button[type="submit"]').click();
+    await mockPage.waitForFunction(
+      () => document.body.classList.contains("pb-authenticated"),
+      null,
+      { timeout: 10_000 }
+    );
+    assert(await mockPage.locator("#pb-cloud-member-content").isVisible(), "La session simulée n'ouvre pas les menus membre.");
+    assert(await mockPage.locator("#pb-cloud-view-arena").isVisible(), "La session simulée n'ouvre pas l'arène membre.");
+    assert.equal(await mockPage.locator("#pb-cloud-user").innerText(), "MC Test", "Le profil membre simulé ne s'affiche pas.");
+    assert.deepEqual(mockPageErrors, [], "Erreur JavaScript pendant le parcours de session simulé.");
+    await mockContext.close();
+
     console.log(
-      "OK : démarrage navigateur mobile, aucun plantage JS, aucun débordement horizontal, " +
-      "onglets Connexion/Inscription, écran OTP et refus d'accès anonyme à la modération accessibles. Aucun compte ni e-mail créé."
+      "OK : démarrage mobile réel, sans erreur JS, écran de compte et refus d'accès anonyme à la modération, " +
+      "puis connexion membre simulée et déverrouillage des menus. Aucun compte de production ni e-mail créé."
     );
   } finally {
     await browser.close();
