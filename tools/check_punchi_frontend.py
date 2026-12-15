@@ -115,6 +115,27 @@ def main() -> int:
         errors.append("verrouillage des menus pendant la récupération du compte manquant")
     if not re.search(r"(?m)^let\s+passwordRecoveryPending\s*=\s*false\s*;", client):
         errors.append("variable passwordRecoveryPending non déclarée à l’initialisation")
+
+    auth_listener = re.search(
+        r"supabase\.auth\.onAuthStateChange\(\(event, session\) => \{([\s\S]*?)\n\s*\}\);",
+        client,
+    )
+    if not auth_listener:
+        errors.append("écouteur Supabase Auth synchrone introuvable")
+    else:
+        auth_handler = auth_listener.group(1)
+        if re.search(r"onAuthStateChange\(\s*async", client):
+            errors.append("le callback onAuthStateChange ne doit pas être async")
+        if "Promise.resolve().then" in auth_handler:
+            errors.append("la synchronisation Auth ne doit pas être lancée dans une microtâche")
+        if "window.setTimeout(" not in auth_handler or "syncSession(session)" not in auth_handler:
+            errors.append("les requêtes de session doivent être reportées après le callback Auth avec setTimeout")
+        if 'event === "PASSWORD_RECOVERY"' not in auth_handler:
+            errors.append("l’événement PASSWORD_RECOVERY n’est pas traité")
+        if 'event === "TOKEN_REFRESHED"' not in auth_handler:
+            errors.append("les renouvellements de jeton ne sont pas filtrés de la synchronisation du profil")
+    if "INITIAL_SESSION is the single source of truth" not in client:
+        errors.append("l’initialisation de session ne repose pas sur INITIAL_SESSION")
     for required in (
         "resetPasswordForEmail",
         "PASSWORD_RECOVERY",
