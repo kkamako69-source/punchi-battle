@@ -1104,6 +1104,22 @@ authTabs?.addEventListener("click", (event) => {
   if (button) setAuthMode(button.dataset.pbAuthMode);
 });
 
+function openPublicAuth(mode) {
+  setAuthMode(mode);
+  authForms.hidden = false;
+  emailConfirmationPanel.hidden = true;
+  phoneAuthArea.hidden = false;
+  recoveryRequestForm.hidden = true;
+  recoveryRequestForm.dataset.open = "false";
+  document.getElementById("pb-cloud-auth")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const target = mode === "signup" ? $("pb-cloud-signup-username") : $("pb-cloud-login-email");
+  window.setTimeout(() => target?.focus({ preventScroll: true }), 250);
+}
+
+$("pb-public-signup")?.addEventListener("click", () => openPublicAuth("signup"));
+$("pb-public-signup-bottom")?.addEventListener("click", () => openPublicAuth("signup"));
+$("pb-public-login")?.addEventListener("click", () => openPublicAuth("login"));
+
 memberNav.addEventListener("click", (event) => {
   const button = event.target.closest("[data-pb-view]");
   if (!button) return;
