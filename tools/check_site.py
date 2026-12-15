@@ -79,7 +79,7 @@ def main() -> int:
             warnings.append(f"{path.relative_to(ROOT)}: fichier non UTF-8, ignoré")
             continue
         # Catch stray text accidentally appended to a closing style tag.
-        if re.search(r"</style>\\s*[A-Za-z][A-Za-z0-9_-]*>", raw, flags=re.IGNORECASE):
+        if re.search(r"</style>\s*[A-Za-z][A-Za-z0-9_-]*>", raw, flags=re.IGNORECASE):
             errors.append(f"{path.relative_to(ROOT)}: texte parasite détecté après une balise </style>")
         if "<!doctype html" not in raw[:2048].lower():
             warnings.append(f"{path.relative_to(ROOT)}: fragment HTML (contrôle documentaire ignoré)")
